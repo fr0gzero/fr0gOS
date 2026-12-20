@@ -1,0 +1,517 @@
+diff --git a/src/main/blackbox/blackbox.c b/src/main/blackbox/blackbox.c
+index 0f91b93..5e050c1 100644
+--- a/src/main/blackbox/blackbox.c
++++ b/src/main/blackbox/blackbox.c
+@@ -2052,6 +2052,11 @@ void blackboxUpdate(timeUs_t currentTimeUs)
+ 
+     switch (blackboxState) {
+     case BLACKBOX_STATE_STOPPED:
++#ifdef USE_FROG_ROLLING
++        if (blackboxConfig()->device == BLACKBOX_DEVICE_FLASH && ARMING_FLAG(ARMED) && isBlackboxDeviceFull()) {
++            break;
++        }
++#endif
+         if (ARMING_FLAG(ARMED)) {
+             blackboxOpen();
+             blackboxStart();
+diff --git a/src/main/blackbox/blackbox_io.c b/src/main/blackbox/blackbox_io.c
+index cef7be8..0727ef2 100644
+--- a/src/main/blackbox/blackbox_io.c
++++ b/src/main/blackbox/blackbox_io.c
+@@ -371,6 +371,11 @@ bool blackboxDeviceOpen(void)
+         if (!flashfsIsSupported() || isBlackboxDeviceFull()) {
+             return false;
+         }
++#ifdef USE_FROG_ROLLING
++        if (!flashfsFrogBegin()) {
++            return false;
++        }
++#endif
+ 
+         blackboxMaxHeaderBytesPerIteration = BLACKBOX_TARGET_HEADER_BUDGET_PER_ITERATION;
+ 
+diff --git a/src/main/cli/cli.c b/src/main/cli/cli.c
+index a42aa16..28fdfde 100644
+--- a/src/main/cli/cli.c
++++ b/src/main/cli/cli.c
+@@ -3199,6 +3199,9 @@ RAM_CODE static void cliFlashInfo(const char *cmdName, char *cmdline)
+ #ifdef USE_FLASHFS
+     const flashPartition_t *flashPartition = flashPartitionFindByType(FLASH_PARTITION_TYPE_FLASHFS);
+ 
++#ifdef USE_FROG_ROLLING
++    cliPrintLinef("fr0gOS rolling Blackbox: %s", flashfsFrogStatus());
++#endif
+     cliPrintLinef("FlashFS size=%u, usedSize=%u",
+             FLASH_PARTITION_SECTOR_COUNT(flashPartition) * layout->sectorSize,
+             flashfsGetOffset()
+diff --git a/src/main/drivers/flash/flash.c b/src/main/drivers/flash/flash.c
+index 5345b12..50db8d6 100644
+--- a/src/main/drivers/flash/flash.c
++++ b/src/main/drivers/flash/flash.c
+@@ -525,6 +525,19 @@ MMFLASH_CODE static bool flashWaitForReadyOrFail(void)
+     return true;
+ }
+ 
++#ifdef USE_FROG_ROLLING
++// Only the SPI NOR path tested for this target. Poll completion from TASK_MAIN.
++bool flashFrogStartErase(uint32_t address)
++{
++    if (flashDevice.io.mode != FLASHIO_SPI || !flashIsReady()) {
++        return false;
++    }
++    flashDevice.callback = NULL;
++    flashDevice.vTable->eraseSector(&flashDevice, address);
++    return true;
++}
++#endif
++
+ MMFLASH_CODE void flashEraseSector(uint32_t address)
+ {
+     flashDevice.callback = NULL;
+diff --git a/src/main/drivers/flash/flash.h b/src/main/drivers/flash/flash.h
+index 55d1755..81e75d2 100644
+--- a/src/main/drivers/flash/flash.h
++++ b/src/main/drivers/flash/flash.h
+@@ -66,6 +66,9 @@ bool flashInit(const flashConfig_t *flashConfig);
+ bool flashIsReady(void);
+ bool flashIsReadyOrFail(void);
+ bool flashWaitForReady(void);
++#ifdef USE_FROG_ROLLING
++bool flashFrogStartErase(uint32_t address);
++#endif
+ void flashEraseSector(uint32_t address);
+ void flashEraseCompletely(void);
+ void flashPageProgramBegin(uint32_t address, void (*callback)(uintptr_t arg));
+diff --git a/src/main/io/flashfs.c b/src/main/io/flashfs.c
+index ad27c96..464146f 100644
+--- a/src/main/io/flashfs.c
++++ b/src/main/io/flashfs.c
+@@ -165,8 +165,19 @@ static void flashfsSetTailAddress(uint32_t address)
+     tailAddress = address;
+ }
+ 
++#ifdef USE_FROG_ROLLING
++#include "fc/runtime_config.h"
++#include "frog_slots.h"
++#endif
++
+ void flashfsEraseCompletely(void)
+ {
++#ifdef USE_FROG_ROLLING
++    if (ARMING_FLAG(ARMED) || fr.active || fr.waiting) {
++        return;
++    }
++    memset(&fr, 0, sizeof(fr));
++#endif
+     if (flashGeometry->sectors > 0 && flashPartitionCount() > 0) {
+         // If there's a single FLASHFS partition and it uses the entire NOR flash then do a full erase.
+         const bool doFullErase = flashGeometry->flashType == FLASH_TYPE_NOR
+@@ -220,6 +231,9 @@ void flashfsEraseRange(uint32_t start, uint32_t end)
+  */
+ bool flashfsIsReady(void)
+ {
++#ifdef USE_FROG_ROLLING
++    if (fr.enabled && frogBusy()) { return false; }
++#endif
+     // Check for flash chip existence first, then check if idle and ready.
+ 
+     return (flashfsIsSupported() && (flashfsState == FLASHFS_IDLE) && flashIsReady());
+@@ -319,7 +333,11 @@ static uint32_t flashfsWriteBuffers(uint8_t const **buffers, uint32_t *bufferSiz
+     }
+ 
+     // Are we at EOF already? Abort.
++#ifdef USE_FROG_ROLLING
++    if (!fr.active || tailAddress >= fr.end) {
++#else
+     if (flashfsIsEOF()) {
++#endif
+         return 0;
+     }
+ 
+@@ -386,6 +404,9 @@ static bool flashfsNewData(void)
+  */
+ uint32_t flashfsGetOffset(void)
+ {
++#ifdef USE_FROG_ROLLING
++    if (fr.enabled) { return frogUsed(); }
++#endif
+     uint8_t const * buffers[2];
+     uint32_t bufferSizes[2];
+ 
+@@ -460,10 +481,17 @@ void flashfsFlushSync(void)
+  */
+ void flashfsEraseAsync(void)
+ {
++#ifdef USE_FROG_ROLLING
++    frogMaintain(ARMING_FLAG(ARMED));
++#endif
+     if (flashfsState == FLASHFS_ERASING) {
+         if (eraseOperationIsChipErase) {
+             if (flashIsReadyOrFail()) {
+                 eraseOperationIsChipErase = false;
++#ifdef USE_FROG_ROLLING
++                memset(&fr, 0, sizeof(fr));
++                fr.enabled = frogGeometry();
++#endif
+                 flashfsState = FLASHFS_IDLE;
+                 LED1_OFF;
+             }
+@@ -498,6 +526,9 @@ void flashfsSeekAbs(uint32_t offset)
+  */
+ void flashfsWriteByte(uint8_t byte)
+ {
++#ifdef USE_FROG_ROLLING
++    if (!fr.active || fr.closing || tailAddress >= fr.end) { return; }
++#endif
+ #ifdef USE_FLASH_TEST_PRBS
+     if (debugMode == DEBUG_FLASH_TEST_PRBS) {
+         debug[1]++;
+@@ -572,6 +603,10 @@ void flashfsWrite(const uint8_t *data, unsigned int len, bool sync)
+  */
+ int flashfsReadAbs(uint32_t address, uint8_t *buffer, unsigned int len)
+ {
++#ifdef USE_FROG_ROLLING
++    if (address >= flashfsSize) { return 0; }
++    if (fr.enabled) { return frogRead(address, buffer, MIN(len, flashfsSize - address)); }
++#endif
+     int bytesRead;
+ 
+     // Did caller try to read past the end of the volume?
+@@ -593,6 +628,9 @@ int flashfsReadAbs(uint32_t address, uint8_t *buffer, unsigned int len)
+  */
+ int flashfsIdentifyStartOfFreeSpace(void)
+ {
++#ifdef USE_FROG_ROLLING
++    if (fr.enabled) { return frogUsed(); }
++#endif
+     /* Find the start of the free space on the device by examining the beginning of blocks with a binary search,
+      * looking for ones that appear to be erased. We can achieve this with good accuracy because an erased block
+      * is all bits set to 1, which pretty much never appears in reasonable size substrings of blackbox logs.
+@@ -664,11 +702,19 @@ int flashfsIdentifyStartOfFreeSpace(void)
+  */
+ bool flashfsIsEOF(void)
+ {
++#ifdef USE_FROG_ROLLING
++    return !fr.enabled || flashfsState != FLASHFS_IDLE || frogBusy() ||
++        (fr.active && tailAddress >= fr.end);
++#else
+     return tailAddress >= flashfsSize;
++#endif
+ }
+ 
+ void flashfsClose(void)
+ {
++#ifdef USE_FROG_ROLLING
++    if (fr.enabled) { fr.closing = fr.active; return; }
++#endif
+     switch(flashGeometry->flashType) {
+     case FLASH_TYPE_NOR:
+         break;
+@@ -702,6 +748,10 @@ void flashfsInit(void)
+     }
+ 
+     flashfsSize = FLASH_PARTITION_SECTOR_COUNT(flashPartition) * flashGeometry->sectorSize;
++#ifdef USE_FROG_ROLLING
++    frogMount();
++    if (fr.enabled) { flashfsSetTailAddress(0); return; }
++#endif
+ 
+     // Start the file pointer off at the beginning of free space so caller can start writing immediately
+     flashfsSeekAbs(flashfsIdentifyStartOfFreeSpace());
+diff --git a/src/main/io/flashfs.h b/src/main/io/flashfs.h
+index d46faa1..86b6efa 100644
+--- a/src/main/io/flashfs.h
++++ b/src/main/io/flashfs.h
+@@ -50,6 +50,10 @@ void flashfsEraseAsync(void);
+ 
+ void flashfsClose(void);
+ void flashfsInit(void);
++#ifdef USE_FROG_ROLLING
++bool flashfsFrogBegin(void);
++const char *flashfsFrogStatus(void);
++#endif
+ bool flashfsIsSupported(void);
+ 
+ bool flashfsIsReady(void);
+diff --git a/src/main/io/frog_slots.h b/src/main/io/frog_slots.h
+new file mode 100755
+index 0000000..1d4cae7
+--- /dev/null
++++ b/src/main/io/frog_slots.h
+@@ -0,0 +1,217 @@
++// SPDX-License-Identifier: GPL-3.0-or-later
++// Included by flashfs.c. Physical slots, oldest-first virtual FlashFS stream.
++// Marker + complement allow a torn header to fail closed on the next boot.
++#define FR_SLOTS 4u
++#define FR_SECTOR 65536u
++#define FR_SLOT (64u * FR_SECTOR)
++#define FR_MAGIC 0x31475246u
++typedef struct {
++    uint32_t magic, inverse, seq, check;
++} frogMarker_t;
++
++static struct {
++    bool enabled, active, closing, waiting, failed;
++    unsigned first, count, left;
++    uint32_t seq, end, length[FR_SLOTS];
++} fr;
++
++static uint32_t frogAlign(uint32_t n)
++{
++    return (n + 2047u) & ~2047u;
++}
++
++static unsigned frogIndex(unsigned i)
++{
++    return (fr.first + i) % FR_SLOTS;
++}
++
++static uint32_t frogUsed(void)
++{
++    uint32_t n = 0;
++    for (unsigned i = 0; i < fr.count; i++) {
++        n += fr.length[frogIndex(i)];
++    }
++    if (fr.active) {
++        const uint32_t start = fr.end - FR_SLOT + sizeof(frogMarker_t);
++        if (tailAddress > start) {
++            n += frogAlign(tailAddress - start);
++        }
++    }
++    return n;
++}
++
++static bool frogGeometry(void)
++{
++    return flashGeometry->flashType == FLASH_TYPE_NOR && flashGeometry->pageSize == 256 &&
++        flashGeometry->sectorSize == FR_SECTOR && flashPartition->startSector == 0 &&
++        flashfsSize == FR_SLOTS * FR_SLOT && flashPartitionCount() == 1;
++}
++
++static bool frogBlank(const frogMarker_t *m)
++{
++    return (m->magic & m->inverse & m->seq & m->check) == UINT32_MAX;
++}
++
++static void frogMount(void)
++{
++    memset(&fr, 0, sizeof(fr));
++    if (!frogGeometry()) {
++        return;
++    }
++    static DMA_DATA_ZERO_INIT frogMarker_t m;
++    uint32_t generation[FR_SLOTS] = {0};
++    for (unsigned i = 0; i < FR_SLOTS; i++) {
++        const uint32_t base = i * FR_SLOT;
++        if (flashReadBytes(base, (uint8_t *)&m, sizeof m) != sizeof m) {
++            return;
++        }
++        if (frogBlank(&m)) {
++            continue;
++        }
++        if (m.magic != FR_MAGIC || m.inverse != ~FR_MAGIC || !m.seq || m.seq != ~m.check ||
++            (m.seq - 1) % FR_SLOTS != i) {
++            return; // Original linear format or damaged marker. No automatic erase.
++        }
++        generation[i] = m.seq;
++        fr.seq = MAX(fr.seq, m.seq);
++        fr.count++;
++        // Match FlashFS's 2 KiB free-space probe, bounded to one slot.
++        uint32_t lo = 0, hi = FR_SLOT / 2048;
++        while (lo < hi) {
++            const uint32_t mid = (lo + hi) / 2;
++            if (flashReadBytes(base + sizeof m + mid * 2048, (uint8_t *)&m, sizeof m) != sizeof m) {
++                return;
++            }
++            if (frogBlank(&m)) {
++                hi = mid;
++            } else {
++                lo = mid + 1;
++            }
++        }
++        fr.length[i] = lo * 2048;
++    }
++    if (fr.seq < fr.count || fr.seq == UINT32_MAX) {
++        return;
++    }
++    fr.first = (fr.seq - fr.count) % FR_SLOTS;
++    for (unsigned i = 0; i < fr.count; i++) {
++        if (generation[frogIndex(i)] != fr.seq - fr.count + i + 1) {
++            return;
++        }
++    }
++    fr.enabled = true;
++}
++
++static bool frogBusy(void)
++{
++    return fr.left || fr.waiting || fr.closing || fr.count == FR_SLOTS || fr.failed;
++}
++
++const char *flashfsFrogStatus(void)
++{
++    if (!fr.enabled) { return "LOCK"; }
++    if (fr.failed) { return "ERROR"; }
++    if (frogBusy()) { return "WAIT"; }
++    if (fr.active && tailAddress >= fr.end) { return "FULL"; }
++    return fr.active ? "REC" : "READY";
++}
++
++bool flashfsFrogBegin(void)
++{
++    if (!fr.enabled || fr.active || frogBusy() || !flashfsIsReady() || !dataWritten ||
++        !flashfsBufferIsEmpty() || fr.seq == UINT32_MAX) {
++        return false;
++    }
++    const uint32_t start = frogIndex(fr.count) * FR_SLOT;
++    fr.end = start + FR_SLOT;
++    fr.active = true;
++    flashfsSetTailAddress(start);
++    fr.seq++;
++    const frogMarker_t marker = { FR_MAGIC, ~FR_MAGIC, fr.seq, ~fr.seq };
++    flashfsWrite((const uint8_t *)&marker, sizeof marker, false);
++    return true;
++}
++
++// Called from the system task. Never wait for a sector erase on the control loop.
++// If armed during preparation, pause maintenance and skip that recording.
++static void frogMaintain(bool armed)
++{
++    if (!fr.enabled || fr.failed || armed || flashfsState != FLASHFS_IDLE || !dataWritten) {
++        return;
++    }
++    if (fr.active) {
++        if (!fr.closing && tailAddress < fr.end) {
++            return;
++        }
++        if (tailAddress >= fr.end) {
++            flashfsClearBuffer();
++        } else if (!flashfsFlushAsync(true)) {
++            return;
++        }
++        if (!flashIsReady()) {
++            return;
++        }
++        const uint32_t start = fr.end - FR_SLOT + sizeof(frogMarker_t);
++        static DMA_DATA_ZERO_INIT frogMarker_t committed;
++        if (flashReadBytes(fr.end - FR_SLOT, (uint8_t *)&committed, sizeof committed) != sizeof committed ||
++            committed.magic != FR_MAGIC || committed.inverse != ~FR_MAGIC ||
++            committed.seq != fr.seq || committed.check != ~fr.seq) {
++            fr.failed = true;
++            fr.active = fr.closing = false;
++            return;
++        }
++        fr.length[frogIndex(fr.count)] = tailAddress > start ? frogAlign(tailAddress - start) : 0;
++        fr.count++;
++        fr.active = fr.closing = false;
++    }
++    if (fr.count == FR_SLOTS) {
++        fr.left = FR_SLOT / FR_SECTOR;
++        fr.first = frogIndex(1);
++        fr.count--;
++    }
++    if (fr.waiting) {
++        if (!flashIsReady()) {
++            return;
++        }
++        static DMA_DATA_ZERO_INIT frogMarker_t probe;
++        const uint32_t address = frogIndex(fr.count) * FR_SLOT + fr.left * FR_SECTOR;
++        if (flashReadBytes(address, (uint8_t *)&probe, sizeof probe) != sizeof probe || !frogBlank(&probe)) {
++            fr.failed = true;
++            return;
++        }
++        fr.waiting = false;
++    }
++    if (fr.left && flashIsReady()) {
++        // Erase backwards. The generation marker survives until the last sector.
++        fr.left--;
++        fr.waiting = flashFrogStartErase(frogIndex(fr.count) * FR_SLOT + fr.left * FR_SECTOR);
++        fr.failed = !fr.waiting;
++    }
++}
++
++static int frogRead(uint32_t address, uint8_t *dst, unsigned len)
++{
++    if (fr.waiting || fr.active || flashfsState != FLASHFS_IDLE) {
++        return 0;
++    }
++    unsigned done = 0;
++    for (unsigned i = 0; i < fr.count && done < len; i++) {
++        const unsigned slot = frogIndex(i);
++        const uint32_t size = fr.length[slot];
++        if (address >= size) {
++            address -= size;
++            continue;
++        }
++        const unsigned chunk = MIN(len - done, size - address);
++        const uint32_t capacity = FR_SLOT - sizeof(frogMarker_t);
++        const unsigned physical = address < capacity ? MIN(chunk, capacity - address) : 0;
++        if (physical && flashReadBytes(slot * FR_SLOT + sizeof(frogMarker_t) + address, dst + done, physical) != (int)physical) {
++            return done;
++        }
++        memset(dst + done + physical, 0xff, chunk - physical);
++        done += chunk;
++        address = 0;
++    }
++    memset(dst + done, 0xff, len - done);
++    return len;
++}
+diff --git a/src/main/msp/msp.c b/src/main/msp/msp.c
+index a24b8d3..907514f 100644
+--- a/src/main/msp/msp.c
++++ b/src/main/msp/msp.c
+@@ -619,6 +619,9 @@ RAM_CODE static void serializeDataflashReadReply(sbuf_t *dst, uint32_t address,
+             const int bytesRead = flashfsReadAbs(address + bytesReadTotal, readBuffer,
+                 MIN(sizeof(readBuffer), flashfsSize - address - bytesReadTotal));
+ 
++#ifdef USE_FROG_ROLLING
++            if (bytesRead <= 0) { break; }
++#endif
+             const int status = huffmanEncodeBufStreaming(&state, readBuffer, bytesRead, huffmanTable);
+             if (status == -1) {
+                 // overflow
+diff --git a/src/main/osd/osd.c b/src/main/osd/osd.c
+index 30919bb..0613172 100644
+--- a/src/main/osd/osd.c
++++ b/src/main/osd/osd.c
+@@ -984,6 +984,12 @@ static void osdUpdateStats(void)
+ 
+ static void osdGetBlackboxStatusString(char * buff)
+ {
++#if defined(USE_FROG_ROLLING) && defined(USE_FLASHFS)
++    if (blackboxConfig()->device == BLACKBOX_DEVICE_FLASH) {
++        tfp_sprintf(buff, "%s", flashfsFrogStatus());
++        return;
++    }
++#endif
+     bool storageDeviceIsWorking = isBlackboxDeviceWorking();
+     uint32_t storageUsed = 0;
+     uint32_t storageTotal = 0;
+diff --git a/src/main/osd/osd_warnings.c b/src/main/osd/osd_warnings.c
+index 5ac604f..2324fdf 100644
+--- a/src/main/osd/osd_warnings.c
++++ b/src/main/osd/osd_warnings.c
+@@ -28,6 +28,10 @@
+ #include "platform.h"
+ 
+ #ifdef USE_OSD
++#if defined(USE_FROG_ROLLING) && defined(USE_FLASHFS)
++#include "io/flashfs.h"
++#include "blackbox/blackbox.h"
++#endif
+ 
+ #include "config/config.h"
+ #include "config/feature.h"
+@@ -530,6 +534,12 @@ void renderOsdWarning(char *warningText, bool *blinking, uint8_t *displayAttr)
+     }
+ #endif // USE_CHIRP
+ 
++#if defined(USE_FROG_ROLLING) && defined(USE_FLASHFS)
++    if (!ARMING_FLAG(ARMED) && blackboxConfig()->device == BLACKBOX_DEVICE_FLASH && flashfsIsEOF()) {
++        tfp_sprintf(warningText, "BB %s", flashfsFrogStatus());
++        *displayAttr = DISPLAYPORT_SEVERITY_INFO;
++    }
++#endif
+ }
+ 
+ #endif // USE_OSD
