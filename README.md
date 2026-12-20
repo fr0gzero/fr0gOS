@@ -82,18 +82,36 @@ The checked-in cumulative patch, [fr0gOS v1.3 r30](patches/fr0gOS-v1.3-r30_betaf
 
 ### Build the archived r30 source
 
-The existing build procedure targets the r30 patch only. Run it from a clone of this repository, with upstream Betaflight in a fresh subdirectory. Follow upstream toolchain setup; these commands have not been re-tested for this documentation update.
+From the root of a fr0gOS checkout, start with a fresh Betaflight 2026.6.2 clone. Do not apply the top-level cumulative r30 patch on its own: it fails on this clean base. Apply the cumulative r27 patch and then the three increments in order.
 
 ```sh
-git clone --branch 2026.6.2 --depth 1 https://github.com/betaflight/betaflight.git
-cd betaflight
-git submodule update --init --depth 1 src/config
-git apply ../patches/fr0gOS-v1.3-r30_betaflight-2026.6.2.patch
+(
+  set -eu
+  git clone --branch 2026.6.2 --depth 1 https://github.com/betaflight/betaflight.git
+  cd betaflight
+  git submodule update --init --depth 1 src/config
+  test "$(git rev-parse HEAD)" = e0b7bb01b17b21351057e9ead2d1ab39dd44fa16
+  test "$(git -C src/config rev-parse HEAD)" = 3a406c5c30c20d7c3bc7dd5ed547cca961baf0a9
+
+  p=../patches/history/fr0gOS-v1.3
+  git apply "${p}-r27_betaflight-2026.6.2.patch"
+  for step in r27_to_r28 r28_to_r29 r29_to_r30; do
+    git apply "$p-$step.patch"
+  done
+  git diff --check
+)
+```
+
+Then run these from the new `betaflight/` directory. Install the Arm SDK once, then run the `make CONFIG=...` command for your target:
+
+```sh
 make arm_sdk_install
 make CONFIG=BETAFPVG473_V2
 make CONFIG=CRAZYBEE473
 make CONFIG=CRAZYBEEF4SX1280 EXTRA_FLAGS=-DUSE_ELRSV4
 ```
+
+This patch sequence was verified on a clean checkout, and all three commands produced r30 HEX files with Arm GCC 13.3.1 on Linux. No hardware was flashed or flight-tested, and these are not the archived r36 binaries.
 
 For r36 and r40, matching source patches would need to be published before those builds can be reproduced from this checkout.
 
