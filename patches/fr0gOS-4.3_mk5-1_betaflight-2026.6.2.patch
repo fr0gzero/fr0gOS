@@ -1,0 +1,668 @@
+diff --git a/src/main/fc/controlrate_profile.c b/src/main/fc/controlrate_profile.c
+index 6fb219f..7b2f92d 100644
+--- a/src/main/fc/controlrate_profile.c
++++ b/src/main/fc/controlrate_profile.c
+@@ -45,16 +45,17 @@ void pgResetFn_controlRateProfiles(controlRateConfig_t *controlRateConfig)
+         RESET_CONFIG(controlRateConfig_t, &controlRateConfig[i],
+             .thrMid8 = 50,
+             .thrExpo8 = 0,
+-            .rates_type = RATES_TYPE_ACTUAL,
+-            .rcRates[FD_ROLL] = 7,
+-            .rcRates[FD_PITCH] = 7,
+-            .rcRates[FD_YAW] = 7,
+-            .rcExpo[FD_ROLL] = 0,
+-            .rcExpo[FD_PITCH] = 0,
+-            .rcExpo[FD_YAW] = 0,
+-            .rates[FD_ROLL] = 67,
+-            .rates[FD_PITCH] = 67,
+-            .rates[FD_YAW] = 67,
++            // fr0gOS: Betaflight rates, roll/pitch 500 deg/s, yaw 423 deg/s
++            .rates_type = RATES_TYPE_BETAFLIGHT,
++            .rcRates[FD_ROLL] = 65,
++            .rcRates[FD_PITCH] = 65,
++            .rcRates[FD_YAW] = 55,
++            .rcExpo[FD_ROLL] = 10,
++            .rcExpo[FD_PITCH] = 10,
++            .rcExpo[FD_YAW] = 10,
++            .rates[FD_ROLL] = 74,
++            .rates[FD_PITCH] = 74,
++            .rates[FD_YAW] = 74,
+             .throttle_limit_type = THROTTLE_LIMIT_TYPE_OFF,
+             .throttle_limit_percent = 100,
+             .rate_limit[FD_ROLL] = CONTROL_RATE_CONFIG_RATE_LIMIT_MAX,
+diff --git a/src/main/fc/core.c b/src/main/fc/core.c
+index 390006d..0b6dc13 100644
+--- a/src/main/fc/core.c
++++ b/src/main/fc/core.c
+@@ -502,6 +502,8 @@ if (crashFlipModeActive) {
+     }
+ }
+ 
++uint8_t fr0gDisarmReason = 0xFF;   // fr0gOS: why the last disarm happened (flightLogDisarmReason_e), 0xFF = never
++
+ void disarm(flightLogDisarmReason_e reason)
+ {
+ 
+@@ -515,6 +517,7 @@ void disarm(flightLogDisarmReason_e reason)
+             ENABLE_ARMING_FLAG(WAS_EVER_ARMED);
+         }
+         DISABLE_ARMING_FLAG(ARMED); // disarm now
++        fr0gDisarmReason = (uint8_t)reason;
+         lastDisarmTimeUs = micros();
+ 
+ #ifdef USE_OSD
+diff --git a/src/main/fc/rc_controls.c b/src/main/fc/rc_controls.c
+index 592fdc1..2bb2134 100644
+--- a/src/main/fc/rc_controls.c
++++ b/src/main/fc/rc_controls.c
+@@ -150,6 +150,7 @@ void processRcStickPositions(void)
+     static uint8_t rcSticks;
+     // an extra guard for disarming through switch to prevent that one frame can disarm it
+     static uint8_t rcDisarmTicks;
++    static timeUs_t fr0gDisarmSinceUs;   // fr0gOS: when the arm switch first read off
+     static bool doNotRepeat;
+     static bool pendingApplyRollAndPitchTrimDeltaSave = false;
+ 
+@@ -192,9 +193,16 @@ void processRcStickPositions(void)
+                 // Note that BOXFAILSAFE will also drive failsafeIsReceivingRxData false (immediately at start or end)
+                 // That's why we explicitly allow disarm here if BOXFAILSAFE switch is active
+                 // Note that BOXGPSRESCUE mode does not trigger failsafe - we can always disarm in that mode
+-                rcDisarmTicks++;
+-                if (rcDisarmTicks > 3) {
+-                    // require three duplicate disarm values in a row before we disarm
++                // fr0gOS: the arm switch must read off for 0.15 s continuously before we disarm, so a split-second
++                // flicker on the arm channel (worn / bumped radio switch) can't drop the quad mid-air
++                const timeUs_t now = micros();
++                if (rcDisarmTicks == 0) {
++                    fr0gDisarmSinceUs = now;
++                }
++                if (rcDisarmTicks < UINT8_MAX) {
++                    rcDisarmTicks++;
++                }
++                if (rcDisarmTicks > 3 && cmpTimeUs(now, fr0gDisarmSinceUs) >= 150000) {
+                     disarm(DISARM_REASON_SWITCH);
+                 }
+             }
+diff --git a/src/main/flight/imu.c b/src/main/flight/imu.c
+index 103f8f1..067b8be 100644
+--- a/src/main/flight/imu.c
++++ b/src/main/flight/imu.c
+@@ -117,11 +117,8 @@ quaternion_t imuAttitudeQuaternion = QUATERNION_INITIALIZE;
+ 
+ PG_REGISTER_WITH_RESET_TEMPLATE(imuConfig_t, imuConfig, PG_IMU_CONFIG, 3);
+ 
+-#ifdef USE_RACE_PRO
++// fr0gOS: arm at any attitude (toss launches, upside-down re-arms)
+ #define DEFAULT_SMALL_ANGLE 180
+-#else
+-#define DEFAULT_SMALL_ANGLE 25
+-#endif
+ 
+ PG_RESET_TEMPLATE(imuConfig_t, imuConfig,
+     .imu_dcm_kp = 2500,      // 1.0 * 10000
+diff --git a/src/main/io/displayport_msp.c b/src/main/io/displayport_msp.c
+index 9803e06..ee5fb81 100644
+--- a/src/main/io/displayport_msp.c
++++ b/src/main/io/displayport_msp.c
+@@ -123,6 +123,9 @@ static int writeString(displayPort_t *displayPort, uint8_t col, uint8_t row, uin
+     buf[2] = col;
+     buf[3] = displayPortProfileMsp()->fontSelection[attr & (DISPLAYPORT_SEVERITY_COUNT - 1)] & DISPLAYPORT_MSP_ATTR_FONT;
+ 
++    if (attr & 0x40) {
++        buf[3] = 1;     // fr0gOS: font page 1, used for the hidden data cells the fr0gOS goggle firmware reads
++    }
+     if (attr & DISPLAYPORT_BLINK) {
+         buf[3] |= DISPLAYPORT_MSP_ATTR_BLINK;
+     }
+diff --git a/src/main/io/ledstrip.c b/src/main/io/ledstrip.c
+index 23f960b..0a4fb31 100644
+--- a/src/main/io/ledstrip.c
++++ b/src/main/io/ledstrip.c
+@@ -1253,6 +1253,51 @@ void updateRequiredOverlay(void)
+     disabledTimerMask |= !isOverlayTypeUsed(LED_OVERLAY_INDICATOR) << timIndicator;
+ }
+ 
++#ifdef USE_FR0G_MUZZLE_FLASH
++// fr0gOS 4.3 front lights. Betaflight's own code does all the timing and sending; this only repaints the colours
++// after its layers, 60 times a second (the rainbow overlay's timer, so the LEDs are set up as "led N N,0::CY:2").
++//   SC (AUX 3): up = off, middle = high beams, down = police.
++//   SE (USER1, AUX 5): muzzle flash; held, one burst per shot at the gun's own pace.
++#define FL_MUZZLE_MS 80
++#define FL_DARK_MS   200    // dark after the burst, so a shot shows up with the high beams on
++#define FL_SHOT_MS   980    // AG_GUN_MS in the goggle firmware
++
++typedef enum { FP_DARK = 0, FP_WHITE, FP_POLICE_A, FP_POLICE_B } frontPicture_e;
++
++static frontPicture_e frontLightPicture(uint32_t ms, int aux3, bool trigger)
++{
++    static bool shot;
++    static uint32_t shotAt;
++
++    if (shot && (ms - shotAt >= FL_SHOT_MS || (!trigger && ms - shotAt >= FL_DARK_MS))) {
++        shot = false;       // let go early: the next pull flashes straight away
++    }
++    if (trigger && !shot) {
++        shot = true;
++        shotAt = ms;
++    }
++    if (shot && ms - shotAt < FL_DARK_MS) {
++        return ms - shotAt < FL_MUZZLE_MS ? FP_WHITE : FP_DARK;
++    }
++    if (aux3 > 1700) {      // three quick flashes one way round, then three the other
++        const uint32_t beat = (ms / 60) % 16;
++        return (beat % 8) < 6 && !(beat & 1) ? (beat < 8 ? FP_POLICE_A : FP_POLICE_B) : FP_DARK;
++    }
++    return aux3 > 1300 ? FP_WHITE : FP_DARK;
++}
++
++static void applyFrontLights(void)
++{
++    const bool link = isRxReceivingSignal();
++    const frontPicture_e now = frontLightPicture(millis(), link ? lrintf(rcData[AUX3]) : 1000, link && IS_RC_MODE_ACTIVE(BOXUSER1));
++    const hsvColor_t black = { 0, 0, 0 }, white = { 0, 255, 255 }, red = { 0, 0, 255 }, blue = { 240, 0, 255 };
++
++    for (int i = 0; i < ledCounts.count; i++) {
++        setLedHsv(i, now == FP_DARK ? &black : now == FP_WHITE ? &white : (i & 1) == (now == FP_POLICE_A) ? &blue : &red);
++    }
++}
++#endif
++
+ static ledProfileSequence_t applyStatusProfile(timeUs_t now)
+ {
+     static timId_e timId = 0;
+@@ -1300,6 +1345,10 @@ static ledProfileSequence_t applyStatusProfile(timeUs_t now)
+         }
+     }
+ 
++#ifdef USE_FR0G_MUZZLE_FLASH
++    applyFrontLights();
++#endif
++
+     // Reset state for next iteration
+     timActive = 0;
+     fixedLayersApplied = false;
+diff --git a/src/main/io/vtx_msp.c b/src/main/io/vtx_msp.c
+index 557a8d3..2fc5294 100644
+--- a/src/main/io/vtx_msp.c
++++ b/src/main/io/vtx_msp.c
+@@ -102,6 +102,20 @@ void setMspVtxDeviceStatusReady(const int descriptor)
+     }
+ }
+ 
++// fr0gOS: the flight controller's VTX settings win. A VTX that couldn't reach the FC at power-up falls back to
++// its own last channel (R1) and then reports that back with MSP_SET_VTX_CONFIG, which Betaflight adopts and
++// saves, so the quad stays stuck on the wrong channel. Settings coming from the VTX's own port are ignored and
++// the FC's settings are pushed back instead (the configurator and the OSD menu still change them as normal).
++bool mspVtxIsVtxPort(const int descriptor)
++{
++    return mspVtxPortIdentifier != 255 && getMspSerialPortDescriptor(mspVtxPortIdentifier) == descriptor;
++}
++
++void mspVtxPushConfig(void)
++{
++    mspVtxConfigChanged = true;
++}
++
+ void prepareMspFrame(uint8_t *mspFrame)
+ {
+     mspFrame[0] = VTXDEV_MSP;
+@@ -196,14 +210,17 @@ static void vtxMspProcess(vtxDevice_t *vtxDevice, timeUs_t currentTimeUs)
+ 
+             prepareMspFrame(frame);
+ 
++            bool sent = true;
+             if (isCrsfPortConfig(portConfig)) {
+                 mspCrsfPush(MSP_VTX_CONFIG, frame, sizeof(frame));
+             } else {
+-                mspSerialPush(portConfig->identifier, MSP_VTX_CONFIG, frame, sizeof(frame), MSP_DIRECTION_REPLY, MSP_V2_NATIVE);
++                // fr0gOS: mspSerialPush drops the frame when the TX buffer is full (busy OSD); if it did, keep
++                // the config marked as changed and try again next period, or the VTX never gets its channel
++                sent = mspSerialPush(portConfig->identifier, MSP_VTX_CONFIG, frame, sizeof(frame), MSP_DIRECTION_REPLY, MSP_V2_NATIVE) > 0;
+             }
+             packetCounter++;
+             mspVtxLastTimeUs = currentTimeUs;
+-            mspVtxConfigChanged = false;
++            mspVtxConfigChanged = !sent;
+ 
+ #ifdef USE_CMS
+             mspCmsUpdateStatusString();
+diff --git a/src/main/io/vtx_msp.h b/src/main/io/vtx_msp.h
+index c769b18..81751f4 100644
+--- a/src/main/io/vtx_msp.h
++++ b/src/main/io/vtx_msp.h
+@@ -33,3 +33,5 @@ typedef enum {
+ bool vtxMspInit(void);
+ void setMspVtxDeviceStatusReady(const int descriptor);
+ void prepareMspFrame(uint8_t *mspFrame);
++bool mspVtxIsVtxPort(const int descriptor);
++void mspVtxPushConfig(void);
+diff --git a/src/main/msp/msp.c b/src/main/msp/msp.c
+index 61d49bf..a24b8d3 100644
+--- a/src/main/msp/msp.c
++++ b/src/main/msp/msp.c
+@@ -3667,6 +3667,14 @@ RAM_CODE static mspResult_e mspProcessInCommand(mspDescriptor_t srcDesc, int16_t
+ #ifdef USE_VTX_COMMON
+     case MSP_SET_VTX_CONFIG:
+         {
++#ifdef USE_VTX_MSP
++            if (mspVtxIsVtxPort(srcDesc)) {
++                // fr0gOS: the VTX reporting its own settings; keep the FC's and send them back to it
++                setMspVtxDeviceStatusReady(srcDesc);
++                mspVtxPushConfig();
++                break;
++            }
++#endif
+             vtxDevice_t *vtxDevice = vtxCommonDevice();
+             vtxDevType_e vtxType = VTXDEV_UNKNOWN;
+             if (vtxDevice) {
+diff --git a/src/main/osd/osd.c b/src/main/osd/osd.c
+index c4d877b..24e778f 100644
+--- a/src/main/osd/osd.c
++++ b/src/main/osd/osd.c
+@@ -61,6 +61,7 @@
+ #include "drivers/time.h"
+ 
+ #include "drivers/pinio.h"
++#include "drivers/dshot.h"
+ 
+ #include "fc/core.h"
+ #include "fc/gps_lap_timer.h"
+@@ -86,6 +87,7 @@
+ #include "osd/osd_warnings.h"
+ 
+ #include "pg/motor.h"
++#include "pg/pilot.h"
+ #include "pg/pg.h"
+ #include "pg/pg_ids.h"
+ #include "pg/stats.h"
+@@ -98,6 +100,7 @@
+ 
+ #include "sensors/acceleration.h"
+ #include "sensors/battery.h"
++#include "sensors/adcinternal.h"
+ #include "sensors/sensors.h"
+ 
+ #ifdef USE_HARDWARE_REVISION_DETECTION
+@@ -503,34 +506,12 @@ static void osdCompleteInitialization(void)
+     displayBeginTransaction(osdDisplayPort, DISPLAY_TRANSACTION_OPT_RESET_DRAWING);
+     displayClearScreen(osdDisplayPort, DISPLAY_CLEAR_WAIT);
+ 
+-    // Display betaflight logo
+-    osdDrawLogo(midCol - (OSD_LOGO_COLS) / 2, midRow - 5, DISPLAYPORT_SEVERITY_NORMAL);
+-
+-    // sizeof includes the terminating NULL so add space for the V
+-    char version_str_buf[sizeof(FC_VERSION_STRING) + 1];
+-    tfp_sprintf(version_str_buf, "V%s", FC_VERSION_STRING);
+-    size_t version_str_len = strlen(version_str_buf) + 1;
+-
+-    // For the OSD we only have uppercase
+-    for (size_t i = 0; i < version_str_len; i++) {
+-        version_str_buf[i] = toupper(version_str_buf[i]);
+-    }
+-    displayWrite(osdDisplayPort, midCol + 12 - version_str_len, midRow, DISPLAYPORT_SEVERITY_NORMAL, version_str_buf);
+-
+-#ifdef USE_CMS
+-    displayWrite(osdDisplayPort, midCol - 8, midRow + 2, DISPLAYPORT_SEVERITY_NORMAL, CMS_STARTUP_HELP_TEXT1);
+-    displayWrite(osdDisplayPort, midCol - 4, midRow + 3, DISPLAYPORT_SEVERITY_NORMAL, CMS_STARTUP_HELP_TEXT2);
+-    displayWrite(osdDisplayPort, midCol - 4, midRow + 4, DISPLAYPORT_SEVERITY_NORMAL, CMS_STARTUP_HELP_TEXT3);
+-#endif
++    // fr0gOS: no Betaflight boot logo / version / menu hint (with the stock font the logo comes out as a block of
++    // letters); the goggles draw their own boot screen. Start refreshing at once so the HUD data flows from power-up.
++    UNUSED(midRow);
++    UNUSED(midCol);
+ 
+-#ifdef USE_RTC_TIME
+-    char dateTimeBuffer[FORMATTED_DATE_TIME_BUFSIZE];
+-    if (osdFormatRtcDateTime(&dateTimeBuffer[0])) {
+-        displayWrite(osdDisplayPort, midCol - 10, midRow + 6, DISPLAYPORT_SEVERITY_NORMAL, dateTimeBuffer);
+-    }
+-#endif
+-
+-    resumeRefreshAt = micros() + (4 * REFRESH_1S);
++    resumeRefreshAt = 0;
+ #ifdef USE_OSD_PROFILES
+     setOsdProfile(osdConfig()->osdProfileIndex);
+ #endif
+@@ -1202,7 +1183,7 @@ static bool osdRefreshStats(void)
+     return completed;
+ }
+ 
+-static timeDelta_t osdShowArmed(void)
++static __attribute__((unused)) timeDelta_t osdShowArmed(void)
+ {
+     uint8_t midRow = osdDisplayPort->rows / 2;
+     uint8_t midCol = osdDisplayPort->cols / 2;
+@@ -1244,8 +1225,8 @@ STATIC_UNIT_TESTED bool osdProcessStats1(timeUs_t currentTimeUs)
+             osdStatsEnabled = false;
+             osdStatsVisible = false;
+             osdResetStats();
+-            resumeRefreshAt = osdShowArmed() + currentTimeUs;
+-        } else if (isSomeStatEnabled()
++            resumeRefreshAt = 0;   // fr0gOS: no ARMED splash; the goggle HUD keeps drawing straight through
++        } else if (false && isSomeStatEnabled()   // fr0gOS: no post-flight stats screen, the goggle HUD stays up
+                    && !suppressStatsDisplay
+                    && !failsafeIsActive()
+                    && (!(getArmingDisableFlags() & (ARMING_DISABLED_RUNAWAY_TAKEOFF | ARMING_DISABLED_CRASH_DETECTED))
+@@ -1335,13 +1316,121 @@ static void osdProcessStats2(timeUs_t currentTimeUs)
+ #endif
+ }
+ 
++// ---------------------------------------------------------------------------------------------------------------
++// fr0gOS 2: the goggles (fr0gOS goggle firmware) draw the whole HUD. The FC only sends two hidden strings on the
++// bottom OSD row, font page 1, every OSD frame; the goggles blank them. Each value cell is 0x30 + v, v = 0..199,
++// two-cell values are hi * 200 + lo.
++//   col 17: 0xFE, yaw, throttle, roll, pitch (stick positions, 0..199)
++//   col 23: 0xFD, cell voltage cV (2), current dA (2), mAh (2), LQ %, throttle %, avg RPM / 200, G x10,
++//           armed time in tenths (2), flags (1 armed, 2 batt warning, 4 batt critical, 8 angle, 16 horizon,
++//           32 air mode), craft name (6, ASCII)
++//   row 16, col 0: 0xFB, roll + 1800 (2), pitch + 1800 (2), motor RPM / 250 (4), last disarm reason + 1 (0 = none)
++// ---------------------------------------------------------------------------------------------------------------
++#define FR0G_ATTR_PAGE1 0x40
++#define FR0G_ROW 17          // fixed: some VTXs run a 53x20 canvas, the goggles look on row 17
++static char fr0gEnc(int v) { return (char)(0x30 + constrain(v, 0, 199)); }
++static void fr0gEnc2(char *b, int v) { v = constrain(v, 0, 39999); b[0] = fr0gEnc(v / 200); b[1] = fr0gEnc(v % 200); }
++
++static void fr0gHudPacket(displayPort_t *dp, timeUs_t now)
++{
++    static timeUs_t armedUs = 0, lastUs = 0;
++    if (ARMING_FLAG(ARMED) && lastUs) {
++        armedUs += cmpTimeUs(now, lastUs);
++    }
++    lastUs = now;
++    if (dp->cols < 43 || dp->rows < 18) {
++        return;     // HD canvas only
++    }
++    char b[24];
++    static const uint8_t ch[4] = { YAW, THROTTLE, ROLL, PITCH };
++    b[0] = (char)0xFE;
++    for (int k = 0; k < 4; k++) {
++        b[1 + k] = fr0gEnc(lrintf(constrainf((rcData[ch[k]] - 1000.0f) / 1000.0f, 0.0f, 1.0f) * 199.0f));
++    }
++    b[5] = '\0';
++    displayWrite(dp, 17, FR0G_ROW, FR0G_ATTR_PAGE1, b);
++
++    b[0] = (char)0xFD;
++    fr0gEnc2(b + 1, getBatteryAverageCellVoltage());
++    fr0gEnc2(b + 3, getAmperage() / 10);
++    fr0gEnc2(b + 5, getMAhDrawn());
++    b[7] = fr0gEnc(MIN(100, rxGetLinkQualityPercent()));
++    b[8] = fr0gEnc(calculateThrottlePercentAbs());
++    int rpm = 0;
++#ifdef USE_DSHOT_TELEMETRY
++    if (useDshotTelemetry) {
++        rpm = lrintf(getDshotRpmAverage());
++    }
++#endif
++    b[9] = fr0gEnc(rpm / 200);
++    b[10] = fr0gEnc(lrintf(osdGForce * 10.0f));
++    fr0gEnc2(b + 11, (int)(armedUs / 100000));
++    const batteryState_e bs = getBatteryState();
++    b[13] = fr0gEnc((ARMING_FLAG(ARMED) ? 1 : 0) | (bs == BATTERY_WARNING ? 2 : 0) | (bs == BATTERY_CRITICAL ? 4 : 0)
++                    | (FLIGHT_MODE(ANGLE_MODE) ? 8 : 0) | (FLIGHT_MODE(HORIZON_MODE) ? 16 : 0) | (isAirmodeEnabled() ? 32 : 0)
++                    | (IS_RC_MODE_ACTIVE(BOXCRASHFLIP) ? 64 : 0));   // 64: crash mode (turtle) switch on
++    const char *name = pilotConfig()->craftName;
++    const int nl = strlen(name);
++    for (int i = 0; i < 6; i++) {
++        char c = i < nl ? name[i] : ' ';
++        if (c >= 'a' && c <= 'z') {
++            c -= 32;
++        }
++        b[14 + i] = c;
++    }
++    b[20] = '\0';
++    displayWrite(dp, 23, FR0G_ROW, FR0G_ATTR_PAGE1, b);
++
++    // col 0: 0xFC, severity (0 normal, 1 info, 2 warning, 3 critical), then the Betaflight warning text (15 max)
++    char w[OSD_WARNINGS_MAX_SIZE + 1] = "";
++    bool blink = false;
++    uint8_t attr = DISPLAYPORT_SEVERITY_NORMAL;
++    renderOsdWarning(w, &blink, &attr);
++    b[0] = (char)0xFC;
++    b[1] = fr0gEnc(attr & 0x03);
++    int n = 0;
++    for (; n < 15 && w[n]; n++) {
++        b[2 + n] = (w[n] >= 0x20 && w[n] < 0x7F) ? w[n] : ' ';
++    }
++    for (; n < 15; n++) {
++        b[2 + n] = ' ';
++    }
++    b[17] = '\0';
++    displayWrite(dp, 0, FR0G_ROW, FR0G_ATTR_PAGE1, b);
++
++    // row above, col 0: 0xFB, roll (2, decidegrees + 1800), pitch (2, decidegrees + 1800), motor RPM / 250 x4 (Betaflight motor order)
++    b[0] = (char)0xFB;
++    fr0gEnc2(b + 1, attitude.values.roll + 1800);
++    fr0gEnc2(b + 3, attitude.values.pitch + 1800);
++    for (int m = 0; m < 4; m++) {
++        int r = 0;
++#ifdef USE_DSHOT_TELEMETRY
++        if (useDshotTelemetry && m < getMotorCount()) {
++            r = lrintf(getDshotRpm(m));
++        }
++#endif
++        b[5 + m] = fr0gEnc(r / 250);
++    }
++    {
++        extern uint8_t fr0gDisarmReason;   // fc/core.c
++        b[9] = fr0gEnc(fr0gDisarmReason == 0xFF ? 0 : 1 + fr0gDisarmReason);   // 0 = none yet, else reason + 1
++    }
++    // fr0gOS 3.5: FC core temperature, C (0 = unknown), so the goggle shows it all the time
++    int tc = 0;
++#ifdef USE_ADC_INTERNAL
++    tc = getCoreTemperatureCelsius();
++#endif
++    b[10] = fr0gEnc(tc);
++    b[11] = '\0';
++    displayWrite(dp, 0, FR0G_ROW - 1, FR0G_ATTR_PAGE1, b);
++}
++
+ static void osdProcessStats3(void)
+ {
+ #if defined(USE_ACC)
+     osdGForce = 0.0f;
+     if (sensors(SENSOR_ACC)
+-       && (VISIBLE(osdElementConfig()->item_pos[OSD_G_FORCE]) || osdStatGetState(OSD_STAT_MAX_G_FORCE))) {
+-            // only calculate the G force if the element is visible or the stat is enabled
++       ) {  // fr0gOS: always, the goggle HUD shows G
+         osdGForce = acc.accMagnitude;
+     }
+ #endif
+@@ -1612,6 +1701,7 @@ void osdUpdate(timeUs_t currentTimeUs)
+ #endif // USE_SPEC_PREARM_SCREEN
+ 
+     case OSD_STATE_COMMIT:
++        fr0gHudPacket(osdDisplayPort, currentTimeUs);
+         displayCommitTransaction(osdDisplayPort);
+ 
+         if (resumeRefreshAt) {
+diff --git a/src/main/telemetry/crsf.c b/src/main/telemetry/crsf.c
+index 8721722..0455c82 100644
+--- a/src/main/telemetry/crsf.c
++++ b/src/main/telemetry/crsf.c
+@@ -67,6 +67,7 @@
+ #include "rx/crsf_protocol.h"
+ 
+ #include "sensors/battery.h"
++#include "sensors/adcinternal.h"
+ #include "sensors/barometer.h"
+ #include "sensors/compass.h"
+ #include "sensors/sensors.h"
+@@ -78,6 +79,17 @@
+ 
+ #include "crsf.h"
+ 
++// fr0gOS
++#include "common/axis.h"
++#include "drivers/time.h"
++#include "fc/rc_controls.h"
++#include "drivers/dshot.h"
++#include "fc/core.h"
++#include "flight/mixer.h"
++#include "osd/osd.h"
++#include "pg/pilot.h"
++#include "rx/rx.h"
++
+ #define CRSF_CYCLETIME_US                   100000 // 100ms, 10 Hz -- all telemetry frames are inserted in this timeslice
+ #define CRSF_DEVICEINFO_VERSION             0x01
+ #define CRSF_DEVICEINFO_PARAMETER_COUNT     0
+@@ -591,6 +603,96 @@ static int16_t decidegrees2Radians10000(int16_t angle_decidegree)
+     return (int16_t)(RAD * 1000.0f * angle_decidegree);
+ }
+ 
++/*
++fr0gOS goggle HUD frames, for analog quads: ELRS RX -> radio -> TX backpack (ESP-NOW) -> goggle backpack -> goggle.
++Sent as CRSF RPM frames (0x0C) so ELRS passes them through like any RPM sensor. ELRS telemetry is a thin pipe
++(5 bytes per telemetry packet), so v2 packs only what the HUD draws into one 24-byte "fast" frame (source 0xF1)
++and sends the craft name on its own, rarely (source 0xF2).
++0xF1, bytes:
++   0..3  sticks yaw, throttle, roll, pitch (0..199)
++   4     flags: 1 armed, 2 batt warn, 4 batt crit, 8 angle, 16 horizon, 32 air, 64 crash mode
++   5     disarm reason + 1 (0 = none)
++   6..7  roll, decidegrees (int16)      8..9  pitch, decidegrees (int16, Betaflight sign)
++  10     G x10                          11..12 armed time, tenths
++  13..14 average cell, cV               15    throttle %
++  16..19 motor RPM / 250 each (Betaflight motor order)
++  20..21 current, dA                    22..23 mAh used
++  24     FC core temperature, C (0 = unknown)   25..26 reserved
++0xF2: craft name, 6 chars upper case.
++*/
++#define CRSF_FRAMETYPE_FR0G_RPM 0x0C
++#define FR0G_TLM_FAST 0xF1
++#define FR0G_TLM_NAME 0xF2
++extern uint8_t fr0gDisarmReason;   // fc/core.c
++static void crsfFrameFr0gName(sbuf_t *dst)
++{
++    const char *name = pilotConfig()->craftName;
++    const int nl = strlen(name);
++    sbufWriteU8(dst, 1 + 6 + CRSF_FRAME_LENGTH_TYPE_CRC);
++    sbufWriteU8(dst, CRSF_FRAMETYPE_FR0G_RPM);
++    sbufWriteU8(dst, FR0G_TLM_NAME);
++    for (int i = 0; i < 6; i++) {
++        const char c = i < nl ? name[i] : ' ';
++        sbufWriteU8(dst, (c >= 'a' && c <= 'z') ? c - 32 : c);
++    }
++}
++static void crsfFrameFr0g(sbuf_t *dst)
++{
++    static timeUs_t armedUs = 0, lastUs = 0;
++    static uint8_t n = 0;
++    const timeUs_t now = micros();
++    if (ARMING_FLAG(ARMED) && lastUs) {
++        armedUs += cmpTimeUs(now, lastUs);
++    }
++    lastUs = now;
++    if ((n++ & 63) < 4) {   // name every ~1.5 s, 4 in a row: it shares the ELRS RPM slot with the fast frame
++        crsfFrameFr0gName(dst);
++        return;
++    }
++    static const uint8_t ch[4] = { YAW, THROTTLE, ROLL, PITCH };
++    sbufWriteU8(dst, 1 + 27 + CRSF_FRAME_LENGTH_TYPE_CRC);
++    sbufWriteU8(dst, CRSF_FRAMETYPE_FR0G_RPM);
++    sbufWriteU8(dst, FR0G_TLM_FAST);
++    for (int k = 0; k < 4; k++) {
++        sbufWriteU8(dst, lrintf(constrainf((rcData[ch[k]] - 1000.0f) / 1000.0f, 0.0f, 1.0f) * 199.0f));
++    }
++    const batteryState_e bs = getBatteryState();
++    sbufWriteU8(dst, (ARMING_FLAG(ARMED) ? 1 : 0) | (bs == BATTERY_WARNING ? 2 : 0) | (bs == BATTERY_CRITICAL ? 4 : 0)
++                   | (FLIGHT_MODE(ANGLE_MODE) ? 8 : 0) | (FLIGHT_MODE(HORIZON_MODE) ? 16 : 0) | (isAirmodeEnabled() ? 32 : 0)
++                    | (IS_RC_MODE_ACTIVE(BOXCRASHFLIP) ? 64 : 0));   // 64: crash mode (turtle) switch on
++    sbufWriteU8(dst, fr0gDisarmReason == 0xFF ? 0 : 1 + fr0gDisarmReason);
++    sbufWriteU16BigEndian(dst, (uint16_t)attitude.values.roll);
++    sbufWriteU16BigEndian(dst, (uint16_t)attitude.values.pitch);
++    float gf = 0.0f;   // straight from the accelerometer: analog quads run with Betaflight's OSD off
++#if defined(USE_ACC)
++    if (sensors(SENSOR_ACC)) {
++        gf = acc.accMagnitude;
++    }
++#endif
++    sbufWriteU8(dst, constrain(lrintf(gf * 10.0f), 0, 255));
++    sbufWriteU16BigEndian(dst, (uint16_t)MIN(armedUs / 100000, (timeUs_t)65535));
++    sbufWriteU16BigEndian(dst, MIN(getBatteryAverageCellVoltage(), 0xFFFF));
++    sbufWriteU8(dst, MIN(calculateThrottlePercentAbs(), 100));
++    for (int m = 0; m < 4; m++) {
++        int r = 0;
++#ifdef USE_DSHOT_TELEMETRY
++        if (useDshotTelemetry && m < getMotorCount()) {
++            r = lrintf(getDshotRpm(m));
++        }
++#endif
++        sbufWriteU8(dst, constrain(r / 250, 0, 255));
++    }
++    sbufWriteU16BigEndian(dst, (uint16_t)constrain(getAmperage() / 10, 0, 65535));
++    sbufWriteU16BigEndian(dst, (uint16_t)MIN(getMAhDrawn(), 65535));
++    int tc = 0;
++#ifdef USE_ADC_INTERNAL
++    tc = getCoreTemperatureCelsius();
++#endif
++    sbufWriteU8(dst, constrain(tc, 0, 255));
++    sbufWriteU8(dst, 0);
++    sbufWriteU8(dst, 0);
++}
++
+ // fill dst buffer with crsf-attitude telemetry frame
+ static void crsfFrameAttitude(sbuf_t *dst)
+ {
+@@ -942,6 +1044,8 @@ typedef enum {
+     CRSF_FRAME_VARIO_SENSOR_INDEX,
+     CRSF_FRAME_HEARTBEAT_INDEX,
+     CRSF_FRAME_BARO_SENSOR_INDEX,     // raw baro frame for non-V3 builds (must not collide with other indices)
++    CRSF_FRAME_FR0G_INDEX,            // fr0gOS goggle HUD frame (scheduled twice per cycle)
++    CRSF_FRAME_FR0G_SPARE_INDEX,      // only sizes the schedule for that second slot
+     CRSF_SCHEDULE_COUNT_MAX
+ } crsfFrameTypeIndex_e;
+ 
+@@ -1042,7 +1146,19 @@ static bool processCrsf(uint32_t currentTimeUs, uint32_t crsfLastCycleTime)
+     }
+ 
+     static uint8_t crsfScheduleIndex = 0;
+-    const uint16_t currentSchedule = crsfSchedule[crsfScheduleIndex];
++    uint16_t currentSchedule = crsfSchedule[crsfScheduleIndex];
++    // fr0gOS: the goggle HUD frame carries attitude, battery and modes, so the stock attitude / battery /
++    // flight mode frames only go out every 8th cycle (still enough for the radio's telemetry screen) and
++    // their slots - and the heartbeat fillers - send the fr0g frame instead. ELRS only forwards what changed,
++    // so this puts almost all of the telemetry bandwidth on the HUD.
++    static uint8_t fr0gCycle = 0;
++    if (crsfScheduleIndex == 0) {
++        fr0gCycle++;
++    }
++    if (((fr0gCycle & 15) && (currentSchedule & (BIT(CRSF_FRAME_ATTITUDE_INDEX) | BIT(CRSF_FRAME_BATTERY_SENSOR_INDEX) | BIT(CRSF_FRAME_FLIGHT_MODE_INDEX))))
++        || currentSchedule == BIT(CRSF_FRAME_HEARTBEAT_INDEX)) {
++        currentSchedule = BIT(CRSF_FRAME_FR0G_INDEX);
++    }
+ 
+     if (currentSchedule & BIT(CRSF_FRAME_ATTITUDE_INDEX)) {
+         crsfInitializeFrame(dst);
+@@ -1104,6 +1220,12 @@ static bool processCrsf(uint32_t currentTimeUs, uint32_t crsfLastCycleTime)
+     }
+ #endif
+ 
++    if (currentSchedule & BIT(CRSF_FRAME_FR0G_INDEX)) {
++        crsfInitializeFrame(dst);
++        crsfFrameFr0g(dst);
++        crsfFinalize(dst);
++    }
++
+     crsfScheduleIndex = (crsfScheduleIndex + 1) % crsfScheduleCount;
+ 
+     return true;
+@@ -1247,6 +1369,20 @@ void initCrsfTelemetry(void)
+     }
+ #endif
+ 
++    // fr0gOS: goggle HUD frame, twice per cycle so sticks and attitude stay lively on analog quads
++    crsfSchedule[index++] = BIT(CRSF_FRAME_FR0G_INDEX);
++    if (index > 2) {
++        // put the second one half way round
++        const uint8_t mid = index / 2;
++        for (int i = index; i > mid; i--) {
++            crsfSchedule[i] = crsfSchedule[i - 1];
++        }
++        crsfSchedule[mid] = BIT(CRSF_FRAME_FR0G_INDEX);
++        index++;
++    } else {
++        crsfSchedule[index++] = BIT(CRSF_FRAME_FR0G_INDEX);
++    }
++
+ #if defined(USE_CRSF_V3)
+     if (!(crsfTimedSchedule & BIT(CRSF_TIMED_FRAME_ACCGYRO_INDEX))) {
+         while (index < (CRSF_CYCLETIME_US / CRSF_TELEMETRY_FRAME_INTERVAL_MAX_US) && index < CRSF_SCHEDULE_COUNT_MAX) {

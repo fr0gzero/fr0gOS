@@ -1,33 +1,61 @@
 # fr0gOS
 
-Custom Betaflight firmware and a retro-inspired on-screen display (OSD) for the **Frog Zero FPV** fleet.
+**Free and open source. I'm not selling this.** Anyone can use it, change it, share it and help build it. Nothing here is locked behind a payment.
 
-Built on **Betaflight 2026.6.2**, fr0gOS keeps flight data at the edges of the picture where possible, adds expressive warnings and a little animated frog, and brings an arcade-style personality to everyday freestyle flying.
+fr0gOS is custom FPV firmware by **FR0GZERO**. It gives real quads an arcade-style flight display, and now a live monster game you play in the goggles while you fly around your house.
+
+## Why this exists
+
+I want to turn flying drones into a game: real drones, real rooms, and a game on top that you play while you fly.
+
+I'm not doing it to sell it and make money. I want everyone to have it for free, and I want us to build it together and make it as cool as it can be. It's built with AI, so you don't need to be a programmer to join in. If you've got an idea, a drone or a bit of time, [you can help](CONTRIBUTING.md).
+
+If you want direct access to me, or want to help pay for the goggles and drones I need to get this running on everyone's gear, there'll be a Patreon. You don't have to join. The software is free either way.
+
+## fr0gOS Live AR
+
+Monsters appear on your real walls, live in the goggles, while you fly. A shotgun comes up, you pull the trigger on the radio, and they die. On MK5-1 the quad's own front LEDs fire as the muzzle flash. Nothing is added to the video afterwards.
+
+It's only a picture in the goggles. The game doesn't fly, steer or aim the quad.
+
+**What it runs on today**
+
+| Part | Supported now |
+| --- | --- |
+| Goggles | HDZero Goggle 2 |
+| Camera and quad | HDZero Nano 90 V2 on a Mobula 8 (MK5-1). Other lenses need measuring first. |
+| Trigger | Channel 9 (AUX 5) |
+| Walls | A printed AprilTag 36h11 marker, black square 170 mm wide |
+
+**Try it**
+
+It runs from the SD card and doesn't flash the goggles. It's experimental and has only been tested on one set of goggles.
+
+1. Back up your goggle SD card.
+2. Download the [`fr0g-ar-builds`](https://github.com/fr0gzero/fr0gzero-Goggle/tree/fr0g-ar-builds) branch and copy `HDZGOGGLE`, `develop.sh` and the `AR` folder to the root of the card.
+3. In the `AR` folder, make a copy of `room_centipede.txt` and name it `room.txt`.
+4. Print marker 0 from the [marker sheets](live-ar/fr0gOS_markers_A4.pdf) at 100% on matte paper. Check the black square measures 170 mm, then stick it flat on a wall, right way up.
+5. Turn the goggles fully off and on.
+
+To go back, take the `AR` folder, `HDZGOGGLE` and `develop.sh` off the card and put back anything you had there before.
+
+The game's source is on the [`fr0g-ar`](https://github.com/fr0gzero/fr0gzero-Goggle/tree/fr0g-ar) branch. **Want to help? Start with [CONTRIBUTING.md](CONTRIBUTING.md).**
+
+## Flight firmware
+
+Custom Betaflight firmware for the FR0GZERO fleet, built on **Betaflight 2026.6.2**.
 
 ![LCARS / DS9 OSD preview](fonts/hdzero-ds9/ds9_osd_preview.png)
 
-## Project status
-
-The [changelog](CHANGELOG.md) documents development through **v1.4 r40 (10 November 2026)**. The firmware files and source patches currently checked into this repository are older than that milestone.
-
-| What's available | Revision |
-| --- | --- |
-| Latest documented development milestone | v1.4 r40 |
-| Latest checked-in analog HEX (MK4-1) | v1.3 r30 |
-| Latest checked-in HDZero HEX (MK4-2 and MK5-1) | v1.3 r36 |
-| Latest checked-in cumulative source patch | v1.3 r30 |
-
-There is no r40 HEX or cumulative r40 patch published in this repository at present. The files below are the repository snapshot, not a claim about which build is currently installed on each quad.
-
-## Fleet / firmware targets
-
-The table describes the hardware configurations represented by the checked-in builds. Physical hardware and installed firmware may have changed since these builds were archived.
-
-| Craft | Recorded configuration | Betaflight target | Video | Repository HEX |
+| Craft | Recorded configuration | Betaflight target | Video | Newest HEX here |
 | --- | --- | --- | --- | --- |
-| MK4-1 | Air65 rebuild / BETAFPV Matrix 1S 5-in-1 II | `BETAFPVG473_V2` | Analog | [v1.3 r30](builds/mk4-1/fr0gOS_v1.3r30_mk4-1_BETAFPVG473_V2.hex) |
-| MK4-2 | Mobula6 HDZero / SPI ELRS 4 | `CRAZYBEEF4SX1280` | HDZero Eco | [v1.3 r36](builds/mk4-2/fr0gOS_v1.3r36_mk4-2_LCARS_CRAZYBEEF4SX1280.hex) |
-| MK5-1 | Mobula8 / HDZero Whoop V2 + Nano 90 V2 | `CRAZYBEE473` | HDZero | [v1.3 r36](builds/mk5-1/fr0gOS_v1.3r36_mk5-1_LCARS_CRAZYBEE473.hex) |
+| MK5-1 | Mobula8 / HDZero Whoop Lite + Nano 90 V2 | `CRAZYBEE473` | HDZero | [4.3](builds/mk5-1/fr0gOS_4.3_mk5-1_CRAZYBEE473.hex), flown 23 December 2026 |
+| MK4-1 | Air65 rebuild / BETAFPV Matrix 1S 5-in-1 II | `BETAFPVG473_V2` | Analog | [v1.3 r30](builds/mk4-1/fr0gOS_v1.3r30_mk4-1_BETAFPVG473_V2.hex), older than the quad |
+| MK4-2 | Mobula6 HDZero / SPI ELRS 4 | `CRAZYBEEF4SX1280` | HDZero Eco | [v1.3 r36](builds/mk4-2/fr0gOS_v1.3r36_mk4-2_LCARS_CRAZYBEEF4SX1280.hex), older than the quad |
+
+These are builds for my own quads, not universal firmware. Don't flash one unless your board matches.
+
+**MK5-1 4.3:** the [full source patch](patches/fr0gOS-4.3_mk5-1_betaflight-2026.6.2.patch) and [front LED settings](quads/mk5-1/fr0gOS_4.3_front_leds_cli.txt) are included. The [changelog](CHANGELOG.md) covers 4.3 and the older v1.x builds. Releases between v1.4 and 4.3 aren't written up yet.
 
 ## What fr0gOS changes
 
@@ -64,7 +92,7 @@ Analog builds use a more limited text-based OSD; HDZero-specific fonts, coloured
 
 The latest changelog entries describe LCARS layouts, revised HDZero typography and mascot assets, and a right-side telemetry column that adapts to the goggle's reported OSD grid. These describe development through r40, not necessarily features included in the older checked-in binaries.
 
-## Using the archived builds
+## Using the older builds
 
 These are experimental, craft-specific builds, not universal firmware. Before choosing one, identify the actual board revision, gyro, video system and receiver configuration. The HEX, CLI configuration and goggle font must all correspond to the same revision. A newer font or CLI file is not automatically compatible with an older HEX.
 
@@ -78,7 +106,22 @@ The MK4-2 CLI was shared with the ELRS binding UID removed. Keep personal bindin
 
 ## Source and tools
 
-The checked-in cumulative patch, [fr0gOS v1.3 r30](patches/fr0gOS-v1.3-r30_betaflight-2026.6.2.patch), is based on upstream [Betaflight 2026.6.2](https://github.com/betaflight/betaflight/tree/2026.6.2). [Patch history](patches/history/) contains earlier revisions and incremental changes. The checked-in source patch does not reproduce the later r36 HEX files or the r40 changelog state.
+### Build MK5-1 4.3
+
+From the root of a fr0gOS checkout:
+
+```sh
+git clone --branch 2026.6.2 --depth 1 https://github.com/betaflight/betaflight.git
+cd betaflight
+git submodule update --init --depth 1 src/config
+git apply ../patches/fr0gOS-4.3_mk5-1_betaflight-2026.6.2.patch
+make arm_sdk_install
+make CRAZYBEE473 EXTRA_FLAGS="-DUSE_LED_STRIP -DUSE_FR0G_MUZZLE_FLASH"
+```
+
+### Older source
+
+The older cumulative patch, [fr0gOS v1.3 r30](patches/fr0gOS-v1.3-r30_betaflight-2026.6.2.patch), is based on upstream [Betaflight 2026.6.2](https://github.com/betaflight/betaflight/tree/2026.6.2). [Patch history](patches/history/) contains earlier revisions and incremental changes. The checked-in source patch does not reproduce the later r36 HEX files or the r40 changelog state.
 
 ### Build the archived r30 source
 
@@ -126,9 +169,10 @@ Supporting tools include:
 ## Repository structure
 
 ```text
+live-ar/             printable wall markers for the game
 builds/              archived craft-specific HEX files
 quads/               configuration backups and CLI archives
-patches/             cumulative source patch and history
+patches/             source patches and history
 fonts/               HDZero font and mascot assets
 logos/               analog and HDZero boot logos
 radio/               EdgeTX radio assets
@@ -141,6 +185,9 @@ CHANGELOG.md         development and revision history
 
 - Firmware patches, builds and tools: **GPL-3.0**, same as Betaflight (see [LICENSE](LICENSE)).
 - `fonts/hdzero-hacker/`: IBM VGA 8x16 text glyphs from [The Oldschool PC Font Resource](https://int10h.org/oldschool-pc-fonts/) by VileR, **CC BY-SA 4.0**, via [susam/pcface](https://github.com/susam/pcface). Symbol glyphs come from the stock [HDZero Betaflight font](https://github.com/hd-zero/hdzero-goggle).
+- Live AR monsters, shotgun and recorded sounds: [Freedoom](https://freedoom.github.io/), BSD licence. The licence and credits are in the [goggle repository](https://github.com/fr0gzero/fr0gzero-Goggle/tree/fr0g-ar/misc/fr0g/art).
+- Goggle firmware: fork of [HDZero's goggle firmware](https://github.com/hd-zero/hdzero-goggle), MIT.
+- Wall markers: AprilTag 36h11.
 - ELRS packet-rate names follow ExpressLRS 4.x.
 
 Not affiliated with Betaflight, HDZero or ExpressLRS.

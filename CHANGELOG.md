@@ -4,6 +4,15 @@ All builds are on Betaflight 2026.6.2.
 
 Radio: `radio/` has the EdgeTX tone pack for the Pocket (deadmau5-style synth tones instead of voice). v3, 2026-11-08: half the volume, darker, shorter, single echo.
 
+## 4.3 (MK5-1) - 2026-12-23 - front lights and a muzzle flash
+
+- **Front LEDs** on the LED pad (PB9). SC picks the light: up off, middle high beams, down police. SE fires a white muzzle flash, held for one burst per shot at the pace of the gun in the goggles.
+- Betaflight's own LED code does all the timing and sending. fr0gOS only picks the colours. Earlier test builds (3.7 to 4.1) sent the LEDs their data a different way, and the LEDs froze a second or two after power-up. The exact cause isn't known.
+- The lights read the switches and nothing else. They don't affect how the quad flies.
+- Settings are in `quads/mk5-1/fr0gOS_4.3_front_leds_cli.txt`. Full source: `patches/fr0gOS-4.3_mk5-1_betaflight-2026.6.2.patch`.
+
+Releases between v1.4 r40 and 4.3 aren't written up here yet.
+
 ## v1.3 — summary
 
 Fleet on **r30**; Four Dash Two is on **r31** (goggle-frog mascot). Four Dash Two's goggles need the **r31 mascot font** (`fonts/hdzero-mega`); the rest need the **r27+** font. Quads: Four Dash Two (Mobula 6 HDZero, CRAZYBEEF4SX1280), Five Dash One (Mobula 8 HDZero, CRAZYBEE473), Four Dash One (Air65 analog, BETAFPVG473_V2).

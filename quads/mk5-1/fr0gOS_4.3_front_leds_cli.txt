@@ -1,0 +1,17 @@
+# fr0gOS 4.3, MK5-1: front LEDs on the LED pad (PB9). Paste into the Betaflight CLI.
+# SC on AUX 3: up = off, middle = high beams, down = police. SE on AUX 5: muzzle flash.
+feature LED_STRIP
+dma pin B09 5
+aux 4 40 4 1700 2100 0 0
+led 0 0,0::CY:2
+led 1 1,0::CY:2
+led 2 2,0::CY:2
+led 3 3,0::CY:2
+led 4 4,0::CY:2
+led 5 5,0::CY:2
+led 6 6,0::CY:2
+led 7 7,0::CY:2
+set ledstrip_profile = STATUS
+set ledstrip_brightness = 60
+set ledstrip_rainbow_freq = 120
+save
