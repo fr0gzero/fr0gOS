@@ -14,7 +14,7 @@ If you want direct access to me, or want to help pay for the goggles and drones 
 
 ## fr0gOS Live AR
 
-Monsters appear on your real walls, live in the goggles, while you fly. A shotgun comes up, you pull the trigger on the radio, and they die. On MK5-1 the quad's own front LEDs fire as the muzzle flash. Nothing is added to the video afterwards.
+Monsters appear on your real walls, live in the goggles, while you fly. You pick the shotgun or the minigun, pull the trigger on the radio, and they die. They drop ammo, and you fly in close to grab it. On MK5-1 the quad's own front LEDs fire as the muzzle flash. Nothing is added to the video afterwards.
 
 It's only a picture in the goggles. The game doesn't fly, steer or aim the quad.
 
@@ -25,6 +25,7 @@ It's only a picture in the goggles. The game doesn't fly, steer or aim the quad.
 | Goggles | HDZero Goggle 2 |
 | Camera and quad | HDZero Nano 90 V2 on a Mobula 8 (MK5-1). Other lenses need measuring first. |
 | Trigger | Channel 9 (AUX 5) |
+| Weapon | Channel 10 (AUX 6): about 1190 for the shotgun, 2000 for the minigun |
 | Walls | A printed AprilTag 36h11 marker, black square 170 mm wide |
 
 **Try it**
@@ -33,8 +34,8 @@ It runs from the SD card and doesn't flash the goggles. It's experimental and ha
 
 1. Back up your goggle SD card.
 2. Download the [`fr0g-ar-builds`](https://github.com/fr0gzero/fr0gzero-Goggle/tree/fr0g-ar-builds) branch and copy `HDZGOGGLE`, `develop.sh` and the `AR` folder to the root of the card.
-3. In the `AR` folder, make a copy of `room_centipede.txt` and name it `room.txt`.
-4. Print marker 0 from the [marker sheets](live-ar/fr0gOS_markers_A4.pdf) at 100% on matte paper. Check the black square measures 170 mm, then stick it flat on a wall, right way up.
+3. In the `AR` folder, make a copy of `room_walls.txt` and name it `room.txt`.
+4. Print markers 0 to 3 from the [marker sheets](live-ar/fr0gOS_markers_A4.pdf) at 100% on matte paper. Check the black squares measure 170 mm, then stick each one flat on a wall, right way up, anywhere you like. A monster hangs under each.
 5. Turn the goggles fully off and on.
 
 To go back, take the `AR` folder, `HDZGOGGLE` and `develop.sh` off the card and put back anything you had there before.
