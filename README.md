@@ -13,7 +13,7 @@ I'm not doing it to sell it and make money. I want everyone to have it for free,
 This is my full-time job, and I only own so much gear. The plan is to get it running on everyone's whoops, and that takes other goggles, cameras and quads to test on. You can help in two ways:
 
 - **Fly it on your gear and tell me what happens.** That's worth as much as money. [Here's how](CONTRIBUTING.md).
-- **Chip in on Patreon, coming soon.** It pays for test hardware and gets you direct access to me. You don't have to join. The software is free either way.
+- **[Chip in on Patreon](https://www.patreon.com/c/fr0gzero).** It pays for test hardware and gets you direct access to me. You don't have to join. The software is free either way.
 
 ## fr0gOS Live AR
 
@@ -213,4 +213,4 @@ CHANGELOG.md         development and revision history
 
 Not affiliated with Betaflight, HDZero or ExpressLRS.
 
-**Frog Zero FPV** · [YouTube](https://www.youtube.com/channel/UCaMbE1TOFQS-5a2QIa6XXbg)
+**Frog Zero FPV** · [YouTube](https://www.youtube.com/channel/UCaMbE1TOFQS-5a2QIa6XXbg) · [Patreon](https://www.patreon.com/c/fr0gzero)
