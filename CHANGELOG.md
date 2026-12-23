@@ -4,6 +4,18 @@ All builds are on Betaflight 2026.6.2.
 
 Radio: `radio/` has the EdgeTX tone pack for the Pocket (deadmau5-style synth tones instead of voice). v3, 2026-11-08: half the volume, darker, shorter, single echo.
 
+## Live AR 2.0 - 2026-12-23 - the monsters fight back
+
+Tested on recorded flights and on a PC. Not flown yet.
+
+- Monsters teleport in and burn away, instead of popping in and out in one frame.
+- They throw fireballs. Dodge them, shoot them down or lose health.
+- New rules: start with the shotgun, earn the chaingun, then shells and bullets drop half and half.
+- New ammo and health panels, and new pickups for shells, bullets and the chaingun.
+- The frog reacts: gritted teeth when you shoot, a grin for a kill, a big smile for ammo, seeing stars when you're hit.
+- Two or four markers can now hold one monster, which keeps it much steadier. When only one of them can be read, the game looks for its partner where it should be.
+- Faster drawing: 1.3 to 4.4 ms for a picture with monsters in it, down from 8 to 12. Measured on the goggles one build before this one, so without the new effects.
+
 ## 4.3 (MK5-1) - 2026-12-23 - front lights and a muzzle flash
 
 - **Front LEDs** on the LED pad (PB9). SC picks the light: up off, middle high beams, down police. SE fires a white muzzle flash, held for one burst per shot at the pace of the gun in the goggles.

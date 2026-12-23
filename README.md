@@ -10,13 +10,22 @@ I want to turn flying drones into a game: real drones, real rooms, and a game on
 
 I'm not doing it to sell it and make money. I want everyone to have it for free, and I want us to build it together and make it as cool as it can be. It's built with AI, so you don't need to be a programmer to join in. If you've got an idea, a drone or a bit of time, [you can help](CONTRIBUTING.md).
 
-If you want direct access to me, or want to help pay for the goggles and drones I need to get this running on everyone's gear, there'll be a Patreon. You don't have to join. The software is free either way.
+This is my full-time job, and I only own so much gear. The plan is to get it running on everyone's whoops, and that takes other goggles, cameras and quads to test on. You can help in two ways:
+
+- **Fly it on your gear and tell me what happens.** That's worth as much as money. [Here's how](CONTRIBUTING.md).
+- **Chip in on Patreon, coming soon.** It pays for test hardware and gets you direct access to me. You don't have to join. The software is free either way.
 
 ## fr0gOS Live AR
 
-Monsters appear on your real walls, live in the goggles, while you fly. You pick the shotgun or the minigun, pull the trigger on the radio, and they die. They drop ammo, and you fly in close to grab it. On MK5-1 the quad's own front LEDs fire as the muzzle flash. Nothing is added to the video afterwards.
+Monsters teleport onto your real walls, live in the goggles, while you fly. You hunt them with the trigger on your radio, and they throw fireballs back. Nothing is added to the video afterwards.
 
-It's only a picture in the goggles. The game doesn't fly, steer or aim the quad.
+- **You start with a shotgun.** Somewhere between your second and fourth kill, a monster drops the chaingun with 200 bullets. After that, kills drop shells or bullets, half and half.
+- **Fly in close to grab a drop.**
+- **Dodge the fireballs.** A monster rears up before it throws. Move, or shoot the fireball down. Each hit costs 20 health, each kill gives 10 back, and at zero you start again.
+- **The frog in the corner plays along.** He grits his teeth when you shoot and grins when you get one.
+- On MK5-1, the quad's own front LEDs fire as the muzzle flash.
+
+It's only a picture in the goggles. The game doesn't fly, steer or aim the quad. Watch where you're really flying: the walls are real and the fireballs aren't.
 
 **What it runs on today**
 
@@ -25,20 +34,31 @@ It's only a picture in the goggles. The game doesn't fly, steer or aim the quad.
 | Goggles | HDZero Goggle 2 |
 | Camera and quad | HDZero Nano 90 V2 on a Mobula 8 (MK5-1). Other lenses need measuring first. |
 | Trigger | Channel 9 (AUX 5) |
-| Weapon | Channel 10 (AUX 6): about 1190 for the shotgun, 2000 for the minigun |
+| Weapon | Channel 10 (AUX 6): about 1190 for the shotgun, 2000 for the chaingun once you've picked it up |
 | Walls | A printed AprilTag 36h11 marker, black square 170 mm wide |
 
 **Try it**
 
-It runs from the SD card and doesn't flash the goggles. It's experimental and has only been tested on one set of goggles.
+It runs from the SD card and doesn't flash the goggles. It's experimental and has only been tested on one set of goggles. The newest build goes up as soon as it's made, sometimes before I've flown it, so do your first try with the props off.
 
 1. Back up your goggle SD card.
 2. Download the [`fr0g-ar-builds`](https://github.com/fr0gzero/fr0gzero-Goggle/tree/fr0g-ar-builds) branch and copy `HDZGOGGLE`, `develop.sh` and the `AR` folder to the root of the card.
 3. In the `AR` folder, make a copy of `room_walls.txt` and name it `room.txt`.
-4. Print markers 0 to 3 from the [marker sheets](live-ar/fr0gOS_markers_A4.pdf) at 100% on matte paper. Check the black squares measure 170 mm, then stick each one flat on a wall, right way up, anywhere you like. A monster hangs under each.
+4. Print markers 0 to 3 from the [marker sheets](live-ar/fr0gOS_markers_A4.pdf) at 100% on matte paper. Check the black squares measure 170 mm, then stick each one flat on a wall, right way up, anywhere you like. A monster hangs under each. For steadier monsters, use the sheets in the next section instead.
 5. Turn the goggles fully off and on.
 
 To go back, take the `AR` folder, `HDZGOGGLE` and `develop.sh` off the card and put back anything you had there before.
+
+**Steadier monsters: two or four markers each**
+
+With one marker, the monster is only as steady as that marker looks from where you are. Put markers around it and it holds still much better.
+
+1. Print the [labelled monster sheets](live-ar/fr0gOS_monster_sheets_A4.pdf). Each one says which monster it's for and where it goes.
+2. **Monsters A to D** use two sheets, left and right, level with each other and 1 m apart, middle to middle.
+3. **Monster E** uses four sheets: 1 m across and 0.9 m down, middle to middle.
+4. Within about 5 cm is close enough. The game works out the rest while you fly.
+
+Leave gaps between the monsters, and don't put the same marker up twice. `room.txt` already has all of these set up. To change a monster or the spacing, edit its `ring` line. To play without fireballs, set `fireballs 0`.
 
 The game's source is on the [`fr0g-ar`](https://github.com/fr0gzero/fr0gzero-Goggle/tree/fr0g-ar) branch. **Want to help? Start with [CONTRIBUTING.md](CONTRIBUTING.md).**
 
@@ -186,7 +206,7 @@ CHANGELOG.md         development and revision history
 
 - Firmware patches, builds and tools: **GPL-3.0**, same as Betaflight (see [LICENSE](LICENSE)).
 - `fonts/hdzero-hacker/`: IBM VGA 8x16 text glyphs from [The Oldschool PC Font Resource](https://int10h.org/oldschool-pc-fonts/) by VileR, **CC BY-SA 4.0**, via [susam/pcface](https://github.com/susam/pcface). Symbol glyphs come from the stock [HDZero Betaflight font](https://github.com/hd-zero/hdzero-goggle).
-- Live AR monsters, shotgun and recorded sounds: [Freedoom](https://freedoom.github.io/), BSD licence. The licence and credits are in the [goggle repository](https://github.com/fr0gzero/fr0gzero-Goggle/tree/fr0g-ar/misc/fr0g/art).
+- Live AR monsters, weapons, pickups and recorded sounds: [Freedoom](https://freedoom.github.io/), BSD licence. The licence and credits are in the [goggle repository](https://github.com/fr0gzero/fr0gzero-Goggle/tree/fr0g-ar/misc/fr0g/art).
 - Goggle firmware: fork of [HDZero's goggle firmware](https://github.com/hd-zero/hdzero-goggle), MIT.
 - Wall markers: AprilTag 36h11.
 - ELRS packet-rate names follow ExpressLRS 4.x.

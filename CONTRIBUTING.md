@@ -9,6 +9,8 @@ The goal is to turn flying drones into the best game it can be, together and for
 - **Try it and say what happened.** Open an issue with your goggles, quad, camera and VTX, what you did and what you saw. A short DVR clip is gold.
 - **Other cameras.** The live game needs to know how each lens bends the picture. So far that's only done for MK5-1 (Mobula 8, HDZero Nano 90 V2).
 - **Other goggles.** Live AR only runs on the HDZero Goggle 2 so far.
+- **Whoops of every kind.** The plan is to get this onto everyone's. If you've got gear I haven't, you're the person I need.
+- **Ideas and devlog posts.** Tell people what you tried and what you want next. If a feature is yours, your name goes on it.
 - **Code, art and sound.** Pull requests are welcome. Only send work you made or that has a free licence, and say which one.
 
 ## Before you send something
