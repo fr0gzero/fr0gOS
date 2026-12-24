@@ -1,61 +1,60 @@
-# Shooting with stock ELRS (in testing)
+# Shooting with stock ELRS
 
-**Status: in development. It hasn't been tried with a real quad. It's in release 8.1, but off unless you turn it on. Release 7.2 can't do this.**
+**New in 8.2 and switched on. You don't need modified ELRS firmware.** It passed simulated tests, but nobody has tried it on a real quad yet, so you'd be the first. Expect a small delay on the trigger.
 
-The first Live AR release needed modified ExpressLRS firmware on the radio and in the goggles, just so the game could see your trigger. This does it without any of that.
+This is for **HDZero video**. On analog the OSD is part of the picture, so the goggles can't read it. Analog still needs the [modified ELRS builds](release-8.2/README.md#shooting-on-analog).
 
 ## How it works
 
-1. Your trigger switch picks Betaflight's **OSD profile**. That's a stock feature.
-2. Betaflight's OSD shows the profile's name: `OSD_1`, `OSD_2` or `OSD_3`.
-3. HDZero sends OSD text separately from the video, so the goggles can read that name exactly. They hide it from your picture.
+1. Betaflight has a stock OSD item called **RC channels**. It prints the values of up to four switches.
+2. HDZero sends OSD text separately from the video, so the goggles can read it exactly.
+3. The goggles find those numbers, hide them from your picture, and fire when your trigger switch goes high.
 
-| On the OSD | In the game |
-| --- | --- |
-| `OSD_1` | Nothing |
-| `OSD_3` | Fire |
-| `OSD_2`, held for a quarter of a second | Change gun |
-| Two quick taps of the trigger | Change gun |
+The goggles only read. Nothing goes back to the quad.
 
-A two-position or spring-back switch goes straight from 1 to 3. The goggles only read. Nothing goes back to the quad.
+If the goggles can hear the radio directly (my setup, with modified ELRS), they use that. If they can't, they use the OSD. You don't have to choose.
 
-## What you need
+## 1. Set up two switches on your radio
 
-- HDZero Goggle 2 with [release 8.1](release-8.1/README.md) or newer.
-- An HDZero quad on Betaflight with a spare switch. This won't work over analog video.
+| Switch | Channel | What it does |
+| --- | --- | --- |
+| **Trigger** | **AUX 5** (channel 9) | High = fire. A spring-back button is best. |
+| **Guns** | **AUX 6** (channel 10) | Low = shotgun, middle = rocket launcher, high = minigun. A three-position switch is best. |
 
-## Turn it on in the goggles
+Use switches that don't do anything else on your quad. Check in Betaflight's Modes tab that AUX 5 and AUX 6 aren't used for arming or a flight mode.
 
-In the `AR` folder on the goggles' SD card, open `room.txt` and set `osd_trigger 1`. Add the line if it isn't there.
+## 2. Set up Betaflight (4.2 or newer)
 
-## Set up the quad
-
-**1. Save a `diff all` first**, and take the props off.
-
-**2. Put your normal OSD items on all three profiles.** In Betaflight Configurator's OSD tab, each item has a tick box for profiles 1, 2 and 3. Tick all three for everything you use.
-
-> **Don't skip this.** Anything ticked only on profile 1 disappears while you hold the trigger. That includes your battery warning.
-
-**3. Leave the three OSD profile names blank.** The goggles look for the standard `OSD_1`, `OSD_2` and `OSD_3`.
-
-**4. Paste this into the CLI.** It uses AUX 5 as the trigger:
+Take the props off and save a `diff all` first. Then paste this into the CLI:
 
 ```
-adjrange 29 0 4 900 2100 29 4
-set osd_profile_name_pos = 14818
+set osd_rcchannels = 8,8,9,9
+set osd_rcchannels_pos = 14498
 set osd_framerate_hz = 30
 save
 ```
 
-- Both `4`s are the switch, counted from 0: AUX 1 is `0`, AUX 5 is `4`.
-- The first `29` is the last adjustment slot. If you already use it, pick a free one.
-- `osd_framerate_hz` is 12 by default. At 30, the trigger reacts sooner. If the OSD or flight controller struggles, go back to 12.
+- `8` is AUX 5 and `9` is AUX 6. Betaflight counts from 0 here, sticks first, so AUX 1 is `4`. Each one is listed **twice on purpose**, so the goggles can tell a real trigger from a garbled number.
+- Using other switches? Change the numbers but keep the pattern: trigger, trigger, guns, guns.
+- **No gun switch?** Use `8,8,8,8`. Two quick taps of the trigger change gun.
+- `osd_framerate_hz` is 12 by default. At 30 the trigger reacts sooner. Betaflight 4.2 doesn't have it, so skip that line there. If your OSD or flight controller struggles, go back to 12.
 
-These numbers were checked against the Betaflight 2026.6.2 source. On another version, set it in the Adjustments tab instead: choose the OSD profile adjustment and your switch.
+This puts four numbers, one under the other, near the top left of your OSD. If they cover something, drag **RC channels** somewhere empty in Betaflight Configurator's OSD tab. Any spot works, but nothing may touch the numbers.
 
-**5. Check it before flying.** With the props off, flip the switch. The OSD should go from `OSD_1` to `OSD_3` and back, and all your other items should stay put.
+## 3. Check it with the props off
 
-## What we don't know yet
+1. Power up the quad and goggles and look at the OSD. The four numbers should be **gone**. That means the goggles found and hid them. If you can still see them, leave a clear space around them.
+2. Start the DVR recording, point the camera at a marker and pull the trigger.
 
-- **The delay.** The shot waits for the next OSD update and the video link. It hasn't been measured.
-- **Whether it works on your quad.** [Tell us either way](https://github.com/fr0gzero/fr0gOS/issues), with your flight controller, Betaflight version and radio.
+## If it doesn't work
+
+- **You see the numbers but can't shoot:** they need all four rows, with nothing else touching them. The trigger must read about `-1000` when you let go and about `1000` when you pull it.
+- **It always fires:** your switch is upside down. Reverse channel 9 on the radio.
+- **Check the settings file:** `AR/room.txt` on the goggles' SD card should say `osd_trigger 1`. `0` turns this off. `2` uses only the OSD, even if the goggles can hear the radio.
+
+[Tell me how it goes](https://github.com/fr0gzero/fr0gOS/issues), working or not, with your flight controller, Betaflight version and radio. `AR/show.txt` on the SD card helps.
+
+## Good to know
+
+- The Betaflight item called "Aux value" won't work. It only updates once a second.
+- Release 8.1 had an early version that used OSD profiles instead. It's gone. If you set it up, remove its `adjrange` line.

@@ -1,5 +1,7 @@
 # fr0gOS Live AR 8.1 for HDZero Goggle 2
 
+> **There's a newer release: [8.2](../release-8.2/README.md).** It has everything here, and you can shoot with stock ELRS.
+
 **Doom-style monsters on your real walls, live in your goggles, while you fly a real drone.** Free and open source. I'm not selling this.
 
 This is a big one. The monsters are now built out of hundreds of little cubes, they come apart when you shoot them, there are four kinds, and you've got three guns. They also stick to the wall far better than in 7.2.
