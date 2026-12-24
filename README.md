@@ -48,6 +48,8 @@ It runs from the SD card and doesn't flash the goggles. It's experimental and ha
 
 **Shooting needs extra firmware for now.** With a normal radio setup the monsters show up and throw fireballs, but the trigger won't do anything until your radio and the goggles' ELRS backpack run modified builds. [Details here](live-ar/release-7.2/README.md#making-the-trigger-work-advanced).
 
+**What we're working on now: shooting with stock ELRS.** No modified radio firmware, just a switch and a few Betaflight settings. The goggles read your trigger from the OSD text. It's in the 7.8 test build and hasn't been flown yet. [How it works and how to help test it](live-ar/STOCK_TRIGGER.md).
+
 To go back, take the `AR` folder, `HDZGOGGLE` and `develop.sh` off the card and put back anything you had there before.
 
 Newer test builds are on the [`fr0g-ar-builds`](https://github.com/fr0gzero/fr0gzero-Goggle/tree/fr0g-ar-builds) branch. They can go up before I've flown them and may be broken.

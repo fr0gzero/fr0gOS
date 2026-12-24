@@ -47,7 +47,7 @@ Monsters hold much stiller with a marker on each side. Use `fr0gOS_monster_sheet
 
 The goggles need to see your radio's switches. On my setup that takes two modified ExpressLRS builds: one on the radio's internal 2.4 GHz ELRS module, and one on the ELRS backpack inside the goggles. The source is on the [`fr0g-elrs-tx`](https://github.com/fr0gzero/fr0gzero-goggle/tree/fr0g-elrs-tx) and [`fr0g-backpack`](https://github.com/fr0gzero/fr0gzero-goggle/tree/fr0g-backpack) branches.
 
-They aren't in the zip on purpose: ELRS firmware has to match your exact radio, and the wrong one can stop it working. Only try it if you've built ELRS before and know how to recover your radio. **Making this work on normal ELRS is the most useful thing anyone could help with.**
+They aren't in the zip on purpose: ELRS firmware has to match your exact radio, and the wrong one can stop it working. Only try it if you've built ELRS before and know how to recover your radio. **We're working on a version that needs none of this**, using stock ELRS and a few Betaflight settings. [See how it works and help test it](../STOCK_TRIGGER.md).
 
 Once it's working:
 
