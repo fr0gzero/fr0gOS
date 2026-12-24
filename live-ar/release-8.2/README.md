@@ -29,7 +29,7 @@ Click a clip to watch it with sound.
 
 - **No modified firmware on HDZero.** Set AUX 5 as your trigger and AUX 6 as your gun switch, then paste three lines into Betaflight.
 - Betaflight prints your switches in the OSD. The goggles read them, hide them and fire.
-- **Brand new and untested on a real quad.** It works in simulation. Have a play and tell me how it goes.
+- **Brand new.** 8.2 is flown, but nobody has shot with stock ELRS on a real quad yet. It works in simulation. Have a play and tell me how it goes.
 - [How to set it up](../STOCK_TRIGGER.md)
 
 ### Works on analog
@@ -190,7 +190,7 @@ This way works on HDZero too, and reacts faster than the OSD.
 
 ## About this build
 
-The game is the one I flew on 24 December 2026, on HDZero and on analog (8.1). 8.2 adds the stock ELRS trigger and takes out the speaker sounds, and hasn't been flown yet. `room.txt` is set up for the marker sheets in the zip.
+I flew this exact build on 24 December 2026, shooting with my own radio setup (modified ELRS). The clips and the analog flight are from 8.1, earlier the same day. The game is the same in both. `room.txt` is set up for the marker sheets in the zip.
 
 Built on HDZero's goggle firmware 9.6.0-rc1 (MIT). Monsters, weapons, health packs and sounds from [Freedoom](https://freedoom.github.io/) (BSD licence). Markers are AprilTag 36h11. Not affiliated with HDZero, Happymodel, Betaflight or ExpressLRS.
 
