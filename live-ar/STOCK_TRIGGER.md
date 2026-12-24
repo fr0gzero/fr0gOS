@@ -1,6 +1,6 @@
 # Shooting with stock ELRS (in testing)
 
-**Status: in development and not working yet. It hasn't been tried with a real quad. Our first test build with it (7.8) had a problem in the air, so from 7.9 it's off unless you turn it on. Release 7.2 can't do this.**
+**Status: in development. It hasn't been tried with a real quad. It's in release 8.1, but off unless you turn it on. Release 7.2 can't do this.**
 
 The first Live AR release needed modified ExpressLRS firmware on the radio and in the goggles, just so the game could see your trigger. This does it without any of that.
 
@@ -21,7 +21,7 @@ A two-position or spring-back switch goes straight from 1 to 3. The goggles only
 
 ## What you need
 
-- HDZero Goggle 2 with version 7.9 or newer from the [`fr0g-ar-builds`](https://github.com/fr0gzero/fr0gzero-Goggle/tree/fr0g-ar-builds) branch. It's a test build and may be broken.
+- HDZero Goggle 2 with [release 8.1](release-8.1/README.md) or newer.
 - An HDZero quad on Betaflight with a spare switch. This won't work over analog video.
 
 ## Turn it on in the goggles

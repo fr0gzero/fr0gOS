@@ -19,10 +19,11 @@ This is my full-time job, and I only own so much gear. The plan is to get it run
 
 Monsters teleport onto your real walls, live in the goggles, while you fly. You hunt them with the trigger on your radio, and they throw fireballs back. Nothing is added to the video afterwards.
 
-- **You start with a shotgun.** Somewhere between your second and fourth kill, a monster drops the chaingun with 200 bullets. After that, kills drop shells or bullets, half and half.
-- **Fly in close to grab a drop.**
+- **Four monsters:** the eye, the maw, the flying skull and the armoured guard. They're made of little cubes and come apart where you shoot them.
+- **Three guns:** shotgun, minigun and rocket launcher, all loaded from the start.
+- **Fly in close to grab ammo and health packs.** Leave them and they're gone.
 - **Dodge the fireballs.** A monster rears up before it throws. Move, or shoot the fireball down. Each hit costs 20 health, each kill gives 10 back, and at zero you start again.
-- **The frog in the corner plays along.** He grits his teeth when you shoot and grins when you get one.
+- **The frog in the corner plays along.** His face lights up with your muzzle flash.
 - On MK5-1, the quad's own front LEDs fire as the muzzle flash.
 
 It's only a picture in the goggles. The game doesn't fly, steer or aim the quad. Watch where you're really flying: the walls are real and the fireballs aren't.
@@ -34,21 +35,23 @@ It's only a picture in the goggles. The game doesn't fly, steer or aim the quad.
 | Goggles | HDZero Goggle 2 |
 | Camera and quad | HDZero Nano 90 V2 on a Mobula 8 (MK5-1). Other lenses need measuring first. |
 | Trigger | Channel 9 (AUX 5), with modified ELRS firmware for now |
-| Weapon | Channel 10 (AUX 6): about 1190 for the shotgun, 2000 for the chaingun once you've picked it up |
+| Weapon | Channel 10 (AUX 6): about 1190 for the shotgun, 1500 for the rocket launcher, 2000 for the minigun |
 | Walls | A printed AprilTag 36h11 marker, black square 170 mm wide |
 
-**Try it: [download release 7.2](https://github.com/fr0gzero/frogos/raw/main/live-ar/release-7.2/fr0gOS_Live_AR_7.2_HDZero_Goggle_2.zip)** ([what's in it, my drone and hardware, and what will work on yours](live-ar/release-7.2/README.md))
+**Try it: [download release 8.1](https://github.com/fr0gzero/frogos/raw/main/live-ar/release-8.1/fr0gOS_Live_AR_8.1_HDZero_Goggle_2.zip)** ([everything that's new, my drone and hardware, and what will work on yours](live-ar/release-8.1/README.md))
+
+**New in 8.1:** monsters made of cubes that you can shoot to pieces, two new monsters, a rocket launcher, health packs, and monsters that hold far steadier on the wall. [Release 7.2](live-ar/release-7.2/README.md) is still there if you want it.
 
 It runs from the SD card and doesn't flash the goggles. It's experimental and has only been tested on one set of goggles, so do your first try with the props off.
 
 1. Back up your goggle SD card.
 2. Unzip the download and copy `HDZGOGGLE`, `develop.sh` and the `AR` folder to the root of the card.
-3. Print markers 0 to 3 from the [marker sheets](live-ar/fr0gOS_markers_A4.pdf) at 100% on matte paper. Check the black squares measure 170 mm, then stick each one flat on a wall, right way up, anywhere you like. A monster hangs under each. For steadier monsters, use the sheets in the next section instead.
+3. Print markers 0 to 3 from the [marker sheets](live-ar/fr0gOS_markers_A4.pdf) at 100% on matte paper. Check the black squares measure 170 mm, then stick each one flat on a wall, right way up, anywhere you like. A monster hangs under each. Marker 3 is the guard: put its middle 1.18 m off the floor and he'll stand on it. For steadier monsters, use the sheets in the next section instead.
 4. Turn the goggles fully off and on, then start the DVR recording. The game only runs while the goggles are recording.
 
-**Shooting needs extra firmware for now.** With a normal radio setup the monsters show up and throw fireballs, but the trigger won't do anything until your radio and the goggles' ELRS backpack run modified builds. [Details here](live-ar/release-7.2/README.md#making-the-trigger-work-advanced).
+**Shooting needs extra firmware for now.** With a normal radio setup the monsters show up and throw fireballs, but the trigger won't do anything until your radio and the goggles' ELRS backpack run modified builds. [Details here](live-ar/release-8.1/README.md#making-the-trigger-work-advanced).
 
-**What we're working on now: shooting with stock ELRS.** No modified radio firmware, just a switch and a few Betaflight settings. The goggles read your trigger from the OSD text. It's still in development and isn't working yet. [How it works and how to help test it](live-ar/STOCK_TRIGGER.md).
+**What we're working on now: shooting with stock ELRS.** No modified radio firmware, just a switch and a few Betaflight settings. The goggles read your trigger from the OSD text. An early version is in 8.1, switched off, and nobody has tried it on a real quad yet. [How it works and how to help test it](live-ar/STOCK_TRIGGER.md).
 
 To go back, take the `AR` folder, `HDZGOGGLE` and `develop.sh` off the card and put back anything you had there before.
 
