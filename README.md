@@ -33,21 +33,24 @@ It's only a picture in the goggles. The game doesn't fly, steer or aim the quad.
 | --- | --- |
 | Goggles | HDZero Goggle 2 |
 | Camera and quad | HDZero Nano 90 V2 on a Mobula 8 (MK5-1). Other lenses need measuring first. |
-| Trigger | Channel 9 (AUX 5) |
+| Trigger | Channel 9 (AUX 5), with modified ELRS firmware for now |
 | Weapon | Channel 10 (AUX 6): about 1190 for the shotgun, 2000 for the chaingun once you've picked it up |
 | Walls | A printed AprilTag 36h11 marker, black square 170 mm wide |
 
-**Try it**
+**Try it: [download release 7.2](https://github.com/fr0gzero/frogos/raw/main/live-ar/release-7.2/fr0gOS_Live_AR_7.2_HDZero_Goggle_2.zip)** ([what's in it, my drone and hardware, and what will work on yours](live-ar/release-7.2/README.md))
 
-It runs from the SD card and doesn't flash the goggles. It's experimental and has only been tested on one set of goggles. The newest build goes up as soon as it's made, sometimes before I've flown it, so do your first try with the props off.
+It runs from the SD card and doesn't flash the goggles. It's experimental and has only been tested on one set of goggles, so do your first try with the props off.
 
 1. Back up your goggle SD card.
-2. Download the [`fr0g-ar-builds`](https://github.com/fr0gzero/fr0gzero-Goggle/tree/fr0g-ar-builds) branch and copy `HDZGOGGLE`, `develop.sh` and the `AR` folder to the root of the card.
-3. In the `AR` folder, make a copy of `room_walls.txt` and name it `room.txt`.
-4. Print markers 0 to 3 from the [marker sheets](live-ar/fr0gOS_markers_A4.pdf) at 100% on matte paper. Check the black squares measure 170 mm, then stick each one flat on a wall, right way up, anywhere you like. A monster hangs under each. For steadier monsters, use the sheets in the next section instead.
-5. Turn the goggles fully off and on.
+2. Unzip the download and copy `HDZGOGGLE`, `develop.sh` and the `AR` folder to the root of the card.
+3. Print markers 0 to 3 from the [marker sheets](live-ar/fr0gOS_markers_A4.pdf) at 100% on matte paper. Check the black squares measure 170 mm, then stick each one flat on a wall, right way up, anywhere you like. A monster hangs under each. For steadier monsters, use the sheets in the next section instead.
+4. Turn the goggles fully off and on, then start the DVR recording. The game only runs while the goggles are recording.
+
+**Shooting needs extra firmware for now.** With a normal radio setup the monsters show up and throw fireballs, but the trigger won't do anything until your radio and the goggles' ELRS backpack run modified builds. [Details here](live-ar/release-7.2/README.md#making-the-trigger-work-advanced).
 
 To go back, take the `AR` folder, `HDZGOGGLE` and `develop.sh` off the card and put back anything you had there before.
+
+Newer test builds are on the [`fr0g-ar-builds`](https://github.com/fr0gzero/fr0gzero-Goggle/tree/fr0g-ar-builds) branch. They can go up before I've flown them and may be broken.
 
 **Steadier monsters: two or four markers each**
 
