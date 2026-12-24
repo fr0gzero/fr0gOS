@@ -12,7 +12,7 @@ It's only a picture in the goggles. The game doesn't fly, steer or aim the quad.
 
 ## See it
 
-Click a clip to watch it with sound.
+**[Watch a full flight on YouTube](https://www.youtube.com/watch?v=okwWBhOR-U4)**, or [the whole analog flight](https://www.youtube.com/watch?v=Nd6NKDl9B0w). Click a clip to watch it with sound. The music and sound effects are added, the monsters aren't.
 
 | | |
 | :---: | :---: |
