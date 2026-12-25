@@ -17,7 +17,7 @@ This is my full-time job, and I only own so much gear. The plan is to get it run
 
 ## fr0gOS Live AR
 
-Monsters teleport onto your real walls, live in the goggles, while you fly. You hunt them with the trigger on your radio, and they throw fireballs back. The monsters aren't added to the video afterwards.
+Monsters teleport onto your real walls, live in the goggles, while you fly. You hunt them with the trigger on your radio, and they throw fireballs back. The monsters aren't added to the video afterwards. **[Here's how it works](live-ar/HOW_IT_WORKS.md)**, and what went wrong along the way.
 
 **[Watch a full flight](https://www.youtube.com/watch?v=okwWBhOR-U4)** (3:35, with music and sound effects added), or [the same game on analog](https://www.youtube.com/watch?v=Nd6NKDl9B0w).
 
