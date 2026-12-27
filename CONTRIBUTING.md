@@ -11,7 +11,7 @@ The goal is to turn flying drones into the best game it can be, together and for
 - **Other goggles.** Live AR only runs on the HDZero Goggle 2 so far.
 - **Whoops of every kind.** The plan is to get this onto everyone's. If you've got gear I haven't, you're the person I need.
 - **Ideas and devlog posts.** Tell people what you tried and what you want next. If a feature is yours, your name goes on it.
-- **Code, art and sound.** Pull requests are welcome. Only send work you made or that has a free licence, and say which one.
+- **Code, art and sound.** Pull requests are welcome. Only send work you made or that has a free licence, and say which one. No commercial game art, music or song lyrics.
 
 ## Before you send something
 

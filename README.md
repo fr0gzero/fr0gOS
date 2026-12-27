@@ -8,9 +8,9 @@ fr0gOS is custom FPV firmware by **FR0GZERO**. It gives real quads an arcade-sty
 
 I want to turn flying drones into a game: real drones, real rooms, and a game on top that you play while you fly.
 
-I'm not doing it to sell it and make money. I want everyone to have it for free, and I want us to build it together and make it as cool as it can be. It's built with AI, so you don't need to be a programmer to join in. If you've got an idea, a drone or a bit of time, [you can help](CONTRIBUTING.md).
+I'm not selling it. I want everyone to have it for free, and I want us to build it together and make it as cool as it can be. It's built with AI, so you don't need to be a programmer to join in. If you've got an idea, a drone or a bit of time, [you can help](CONTRIBUTING.md).
 
-This is my full-time job, and I only own so much gear. The plan is to get it running on everyone's whoops, and that takes other goggles, cameras and quads to test on. You can help in two ways:
+I work on this full time, and I only own so much gear. The plan is to get it running on everyone's whoops, and that takes other goggles, cameras and quads to test on. You can help in two ways:
 
 - **Fly it on your gear and tell me what happens.** That's worth as much as money. [Here's how](CONTRIBUTING.md).
 - **[Chip in on Patreon](https://www.patreon.com/c/fr0gzero).** It pays for test hardware and gets you direct access to me. You don't have to join. The software is free either way.
@@ -80,7 +80,9 @@ The game's source is on the [`fr0g-ar`](https://github.com/fr0gzero/fr0gzero-Gog
 
 Custom Betaflight firmware for the FR0GZERO fleet, built on **Betaflight 2026.6.2**.
 
-![LCARS / DS9 OSD preview](fonts/hdzero-ds9/ds9_osd_preview.png)
+![The Apex and Retro flight displays](live-ar/release-8.2/media/theme.webp)
+
+The goggles draw the flight display now, in two themes: Apex and Retro. That part lives in the [goggle repository](https://github.com/fr0gzero/fr0gzero-Goggle/tree/fr0g-ar). The firmware here runs on the quads.
 
 | Craft | Recorded configuration | Betaflight target | Video | Newest HEX here |
 | --- | --- | --- | --- | --- |
@@ -105,17 +107,21 @@ Features vary by firmware revision, OSD layout and video system. See the [change
 
 Analog builds use a more limited text-based OSD; HDZero-specific fonts, coloured glyphs and mascot animations require compatible HDZero firmware and assets.
 
-### Visual themes
+### Older on-quad themes
+
+These are from before the goggles drew the display. They still work with the older builds, but they're not being developed.
 
 | Theme | Assets |
 | --- | --- |
 | DOS / hacker terminal | [hdzero-hacker](fonts/hdzero-hacker/) |
 | Mega Drive-inspired arcade | [hdzero-mega](fonts/hdzero-mega/) |
-| Star Trek DS9 / LCARS-inspired | [hdzero-ds9](fonts/hdzero-ds9/) |
+| LCARS-inspired | [hdzero-ds9](fonts/hdzero-ds9/) |
 | Earlier HDZero boot-logo theme | [hdzero](fonts/hdzero/) |
 
 <details>
-<summary>Earlier DOS / hacker OSD previews</summary>
+<summary>Pictures of the older themes</summary>
+
+![LCARS-inspired OSD](fonts/hdzero-ds9/ds9_osd_preview.png)
 
 ![Original hacker OSD](fonts/hdzero-hacker/fr0gOS_hacker_osd_preview.png)
 
@@ -220,11 +226,13 @@ CHANGELOG.md         development and revision history
 
 - Firmware patches, builds and tools: **GPL-3.0**, same as Betaflight (see [LICENSE](LICENSE)).
 - `fonts/hdzero-hacker/`: IBM VGA 8x16 text glyphs from [The Oldschool PC Font Resource](https://int10h.org/oldschool-pc-fonts/) by VileR, **CC BY-SA 4.0**, via [susam/pcface](https://github.com/susam/pcface). Symbol glyphs come from the stock [HDZero Betaflight font](https://github.com/hd-zero/hdzero-goggle).
+- `fonts/hdzero-ds9/`: text from FreeSans Bold, part of [GNU FreeFont](https://www.gnu.org/software/freefont/), **GPL-3.0 or later with the font exception**.
 - Live AR monsters, weapons, pickups and recorded sounds: [Freedoom](https://freedoom.github.io/), BSD licence. The licence and credits are in the [goggle repository](https://github.com/fr0gzero/fr0gzero-Goggle/tree/fr0g-ar/misc/fr0g/art).
+- Newer Live AR test builds (not release 8.2) also use art and sounds from [Xonotic](https://xonotic.org/), **GPL v2 or later**, and a picture from [LibreQuake](https://github.com/lavenderdotpet/LibreQuake), BSD. The licences are in the same place.
 - Goggle firmware: fork of [HDZero's goggle firmware](https://github.com/hd-zero/hdzero-goggle), MIT.
 - Wall markers: AprilTag 36h11.
 - ELRS packet-rate names follow ExpressLRS 4.x.
 
-Not affiliated with Betaflight, HDZero or ExpressLRS.
+Not affiliated with Betaflight, HDZero, ExpressLRS or id Software.
 
 **Frog Zero FPV** · [YouTube](https://www.youtube.com/channel/UCaMbE1TOFQS-5a2QIa6XXbg) · [Patreon](https://www.patreon.com/c/fr0gzero)
