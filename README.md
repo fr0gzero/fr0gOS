@@ -80,8 +80,6 @@ The game's source is on the [`fr0g-ar`](https://github.com/fr0gzero/fr0gzero-Gog
 
 Custom Betaflight firmware for the FR0GZERO fleet, built on **Betaflight 2026.6.2**.
 
-![The Apex and Retro flight displays](live-ar/release-8.2/media/theme.webp)
-
 The goggles draw the flight display now, in two themes: Apex and Retro. That part lives in the [goggle repository](https://github.com/fr0gzero/fr0gzero-Goggle/tree/fr0g-ar). The firmware here runs on the quads.
 
 | Craft | Recorded configuration | Betaflight target | Video | Newest HEX here |
