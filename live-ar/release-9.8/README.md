@@ -35,11 +35,22 @@ Try it with the props off, then [open an issue](https://github.com/fr0gzero/fr0g
 - **A weapon wheel.** Turn a dial on your radio and pick your gun, marker in view or not.
 - **A proper game.** Get a kill with every gun and the boss comes out under the roof cube. Shoot its blue orbs back at it, ram it when it staggers, finish it, take the blue key, open the locked door and fly home.
 - **Full-size monsters** that stand in your doorways and against your walls.
-- **16 kinds of enemy**, each with its own health, speed and attack.
+- **16 kinds of enemy**, boss included, each with its own health, speed and attack.
 - **Chainsaw and Berserk.** Get in close and the saw cuts by itself. Berserk drops now and then and gives you 12 seconds of one-hit kills.
 - **Works with a stock quad.** Stock Betaflight and stock ELRS, trigger and gun wheel included. [Set it up](SETUP.md).
 - **LED muzzle flash on stock Betaflight** too, if your quad has LEDs.
 - **Three goggles instead of one.**
+
+## What I fly it with
+
+| | |
+| :---: | :---: |
+| ![HDZero Goggle 2](media/gear/goggles_front.jpg) | ![RadioMaster Pocket](media/gear/radio_angle.jpg) |
+| **HDZero Goggle 2** | **RadioMaster Pocket** |
+| ![5-1](media/gear/mk5-1_front.jpg) | ![4-2](media/gear/mk4-2_front.jpg) |
+| **5-1**, my Mobula 8 build | **4-2**, a Mobula 6 HDZero |
+
+**[What each bit does and how to use it, start to finish](GEAR.md)**
 
 ## Install
 

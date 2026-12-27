@@ -26,7 +26,7 @@ Monsters teleport onto your real walls, live in the goggles, while you fly. You 
 | [![Rocket launcher](live-ar/release-8.2/media/rocket.webp)](live-ar/release-8.2/media/rocket_launcher.mp4) | [![Monsters come apart](live-ar/release-8.2/media/gore.webp)](live-ar/release-8.2/media/monsters_come_apart.mp4) |
 
 - **Nine guns, all of them from the start,** picked with a dial on your radio.
-- **16 kinds of enemy, and a boss.** Kill something with every gun and it comes out. Beat it, take the key, open the door.
+- **16 kinds of enemy, boss included.** Kill something with every gun and the boss comes out. Beat it, take the key, open the door.
 - **Fly in close to grab ammo and health packs.** Leave them and they're gone.
 - **Dodge the fireballs.** A monster rears up before it throws. Move, or shoot the fireball down. Each hit costs 20 health, each kill gives 10 back, and at zero you start again.
 - **The frog in the corner plays along.** His face lights up with your muzzle flash.
@@ -43,6 +43,8 @@ It's only a picture in the goggles. The game doesn't fly, steer or aim the quad.
 | HDZero Goggle (the original) | **New in 9.8. Never run on real goggles. Testers wanted.** |
 
 Your quad can stay **stock**: normal Betaflight, normal ExpressLRS, HDZero video. [Setting it up](live-ar/release-9.8/SETUP.md) takes about ten minutes.
+
+**[My gear and how to use it](live-ar/release-9.8/GEAR.md)**, with photos of the goggles, the radio and the quads.
 
 **Try it: [get release 9.8](https://github.com/fr0gzero/fr0gOS/releases/tag/live-ar-9.8)** ([what's new, how to install it, and which sheets go where](live-ar/release-9.8/README.md))
 
