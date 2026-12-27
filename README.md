@@ -25,54 +25,37 @@ Monsters teleport onto your real walls, live in the goggles, while you fly. You 
 | :---: | :---: |
 | [![Rocket launcher](live-ar/release-8.2/media/rocket.webp)](live-ar/release-8.2/media/rocket_launcher.mp4) | [![Monsters come apart](live-ar/release-8.2/media/gore.webp)](live-ar/release-8.2/media/monsters_come_apart.mp4) |
 
-- **Four monsters:** the eye, the maw, the flying skull and the armoured guard. They're made of little cubes and come apart where you shoot them.
-- **Three guns:** shotgun, minigun and rocket launcher, all loaded from the start.
+- **Nine guns, all of them from the start,** picked with a dial on your radio.
+- **16 kinds of enemy, and a boss.** Kill something with every gun and it comes out. Beat it, take the key, open the door.
 - **Fly in close to grab ammo and health packs.** Leave them and they're gone.
 - **Dodge the fireballs.** A monster rears up before it throws. Move, or shoot the fireball down. Each hit costs 20 health, each kill gives 10 back, and at zero you start again.
 - **The frog in the corner plays along.** His face lights up with your muzzle flash.
-- On MK5-1, the quad's own front LEDs fire as the muzzle flash.
+- If your quad has LEDs, they can fire as a real muzzle flash.
 
 It's only a picture in the goggles. The game doesn't fly, steer or aim the quad. Watch where you're really flying: the walls are real and the fireballs aren't.
 
 **What it runs on today**
 
-| Part | Supported now |
+| Goggles | State |
 | --- | --- |
-| Goggles | HDZero Goggle 2 |
-| Camera and quad | HDZero: Nano 90 V2 on a Mobula 8 (MK5-1). Analog: Caddx Ant on an Air65 (MK4-1). Other lenses need measuring first. |
-| Trigger | AUX 5 (channel 9). Stock ELRS on HDZero, modified ELRS on analog |
-| Weapon | AUX 6 (channel 10): low for the shotgun, middle for the rocket launcher, high for the minigun |
-| Walls | A printed AprilTag 36h11 marker, black square 170 mm wide |
+| HDZero Goggle 2 | It's what I fly with. Earlier builds have flown, 9.8 itself not yet. |
+| HDZero BoxPro | **New in 9.8. Never run on real goggles. Testers wanted.** |
+| HDZero Goggle (the original) | **New in 9.8. Never run on real goggles. Testers wanted.** |
 
-**Try it: [download release 8.2](https://github.com/fr0gzero/frogos/raw/main/live-ar/release-8.2/fr0gOS_Live_AR_8.2_HDZero_Goggle_2.zip)** ([everything that's new, my drone and hardware, and what will work on yours](live-ar/release-8.2/README.md))
+Your quad can stay **stock**: normal Betaflight, normal ExpressLRS, HDZero video. [Setting it up](live-ar/release-9.8/SETUP.md) takes about ten minutes.
 
-**New in 8.2:** shooting with stock ELRS, and it runs on analog. Also new since 7.2: monsters made of cubes that you can shoot to pieces, two new monsters, a rocket launcher, health packs, and monsters that hold far steadier on the wall. [Release 7.2](live-ar/release-7.2/README.md) is still there if you want it.
+**Try it: [get release 9.8](https://github.com/fr0gzero/fr0gOS/releases/tag/live-ar-9.8)** ([what's new, how to install it, and which sheets go where](live-ar/release-9.8/README.md))
 
-It runs from the SD card and doesn't flash the goggles. It's experimental and has only been tested on one set of goggles, so do your first try with the props off.
+**New in 9.8:** nine guns from the start with a weapon wheel, a boss under the roof cube, a key and a locked door, full-size monsters, 16 kinds of enemy, and three goggles instead of one.
 
 1. Back up your goggle SD card.
-2. Unzip the download and copy `HDZGOGGLE`, `develop.sh` and the `AR` folder to the root of the card.
-3. Print markers 0 to 3 from the [marker sheets](live-ar/fr0gOS_markers_A4.pdf) at 100% on matte paper. Check the black squares measure 170 mm, then stick each one flat on a wall, right way up, anywhere you like. A monster hangs under each. Marker 3 is the guard: put its middle 1.18 m off the floor and he'll stand on it. For steadier monsters, use the sheets in the next section instead.
-4. Turn the goggles fully off and on, then start the DVR recording. The game only runs while the goggles are recording.
+2. Unzip the download for your goggles. Copy `HDZGOGGLE`, `develop.sh` and the `AR` folder to the root of the card.
+3. Print page 2 of the [marker sheets](live-ar/release-9.8/fr0gOS_marker_sheets_A4.pdf) at 100%, check the black square measures 170 mm, and tape it to a wall.
+4. Turn the goggles fully off and on, and start the DVR recording. Do your first try with the props off.
 
-**Shooting on HDZero works with stock ELRS.** Put your trigger on AUX 5 and your gun switch on AUX 6, then paste three lines into Betaflight. It prints your switches in the OSD, and the goggles read them from there. It's brand new and hasn't been tried on a real quad yet, so expect some lag. [Set it up here](live-ar/STOCK_TRIGGER.md).
+It runs from the SD card and doesn't flash the goggles. To go back, take those files off the card.
 
-**Shooting on analog still needs modified ELRS** on the radio and the goggles' backpack. [Details here](live-ar/release-8.2/README.md#shooting-on-analog).
-
-To go back, take the `AR` folder, `HDZGOGGLE` and `develop.sh` off the card and put back anything you had there before.
-
-Newer test builds are on the [`fr0g-ar-builds`](https://github.com/fr0gzero/fr0gzero-Goggle/tree/fr0g-ar-builds) branch. They can go up before I've flown them and may be broken.
-
-**Steadier monsters: two or four markers each**
-
-With one marker, the monster is only as steady as that marker looks from where you are. Put markers around it and it holds still much better.
-
-1. Print the [labelled monster sheets](live-ar/fr0gOS_monster_sheets_A4.pdf). Each one says which monster it's for and where it goes.
-2. **Monsters A to D** use two sheets, left and right, level with each other and 1 m apart, middle to middle.
-3. **Monster E** uses four sheets: 1 m across and 0.9 m down, middle to middle.
-4. Within about 5 cm is close enough. The game works out the rest while you fly.
-
-Leave gaps between the monsters, and don't put the same marker up twice. `room.txt` already has all of these set up. To change a monster or the spacing, edit its `ring` line. To play without fireballs, set `fireballs 0`.
+[Release 8.2](live-ar/release-8.2/README.md) is the last one I flew exactly as it was released, if you'd rather start there. Newer test builds go up on the [`fr0g-ar-builds`](https://github.com/fr0gzero/fr0gzero-Goggle/tree/fr0g-ar-builds) branch and may be broken.
 
 The game's source is on the [`fr0g-ar`](https://github.com/fr0gzero/fr0gzero-Goggle/tree/fr0g-ar) branch. **Want to help? Start with [CONTRIBUTING.md](CONTRIBUTING.md).**
 

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>fr0gOS: add the Voxel Doom monsters</title>
+<style>
+:root{color-scheme:dark}body{margin:0;background:#111413;color:#e8ece9;font:17px/1.55 system-ui,"Segoe UI",sans-serif}
+main{max-width:640px;margin:0 auto;padding:48px 20px 64px}h1{font-size:28px;line-height:1.2;margin:0 0 8px}ol{padding-left:22px}li{margin:10px 0}a{color:#7ee08a}
+#d{display:block;margin:28px 0 14px;padding:44px 20px;border:2px dashed #4c5a51;border-radius:10px;text-align:center;cursor:pointer;background:#171c1a}
+#d.over,#d:focus-within{border-color:#7ee08a;background:#1b2420}#d b{display:block;font-size:20px}input{position:absolute;opacity:0;width:1px;height:1px}
+#s{min-height:28px;font-weight:600}#s.bad{color:#ff8f7d}#s.ok{color:#7ee08a}small{color:#a3aea7}
+</style></head><body><main>
+<h1>Add the Voxel Doom monsters</h1>
+<p>The game works without this. With it, you get Cheello's Voxel Doom monsters.</p>
+<ol>
+<li>Download <a href="https://www.moddb.com/mods/voxel-doom-ii/downloads" rel="noopener">Voxel Doom II 2.4 by Cheello</a>.</li>
+<li>Drop the file in the box below. Don't unzip it.</li>
+<li>Put the <b>voxels.bin</b> you get in the <b>AR</b> folder on your goggles' SD card. Restart the goggles.</li>
+</ol>
+<label id="d"><b>Drop the Voxel Doom file here</b>or click to pick it<input id="f" type="file" accept=".zip,.pk3"></label>
+<div id="s" role="status" aria-live="polite"></div>
+<p><small>Everything happens on your computer. Nothing is uploaded. To go back, delete voxels.bin from the card.<br>
+Voxel models by Cheello (Daniel Peterson). Not affiliated with id Software.</small></p>
+</main><script>
+// Voxel Doom 2.4 -> AR/voxels.bin (FRV2). A straight copy of misc/fr0g/ar/pack95.py and voxel_pack.py
+const FRAMES={1:['HEAD','A---EBCD--FGH'],4:['SPOS','ABCDGEFE--HIJ'],5:['POSS','ABCDGEFE--HIJ'],6:['TROO','ABCDHEFG--IJK'],7:['SPID','ABCDIAGHEFJKL'],8:['CPOS','ABCDGEFE--HIJ'],9:['BOS2','ABCDHEFG--IJK'],10:['BOSS','ABCDHEFG--IJK'],11:['SARG','ABCDHEFG--IJK'],13:['BSPI','ABCDIAGHEFJKL'],14:['SKEL','ABCDLGHIEFMNOJK'],15:['FATT','ABCDJGHIEFKLM'],16:['VILE','ABCDQGHOEFRSTIJKLMN'],17:['CYBR','ABCDGEFE--HIJ'],18:['SSWV','ABCDHEFG--IJK']};
+const ITEMS=['SHOTA','MGUNA','LAUNA','SGN2A','PLASA',null,null,'BFUGA','CSAWA','BKEYA','PSTRA','CLIPA','MISLA'];
+function need(c,m){if(!c)throw new Error(m)}
+function rnd(x){const f=Math.floor(x),d=x-f;return d<.5?f:d>.5?f+1:(f%2===0?f:f+1)}   // as Python rounds
+function kvx(u8,turn,fixed){
+  const dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength);
+  need(u8.length>=802,'model too small');
+  const nb=dv.getUint32(0,true),nx=dv.getUint32(4,true),ny=dv.getUint32(8,true),nz=dv.getUint32(12,true);
+  need(nx>0&&nx<=512&&ny>0&&ny<=512&&nz>0&&nz<=256,'odd model size');
+  const xs=(nx+1)*4,off=[];for(let i=0;i<=nx;i++)off.push(dv.getUint32(28+i*4,true));
+  const w=turn%2?ny:nx,d=turn%2?nx:ny,cols=new Int32Array(48*48*14).fill(-1);
+  let scale=Math.min(48/w,48/nz);if(fixed)scale=fixed[0];
+  const bounds=(a,count,sz,f,pivot,anchor)=>{const lo=(anchor==null?sz/2:anchor)+(a-(pivot==null?count/2:pivot))*f;
+    if(lo+f<=0||lo>=sz)return[0,0];const first=Math.max(0,Math.min(sz-1,rnd(lo)));return[first,Math.max(first+1,Math.min(sz,rnd(lo+f)))]};
+  const R=(n,g)=>Array.from({length:n},(_,i)=>g(i));
+  const xx=R(w,i=>bounds(i,w,48,scale,fixed?fixed[1]:null)),yy=R(d,i=>bounds(i,d,14,14/d)),zz=R(nz,i=>bounds(i,nz,48,scale,fixed?fixed[2]:null,fixed?fixed[3]:null));
+  for(let x=0;x<nx;x++){
+    const at=28+xs+x*(ny+1)*2;
+    for(let y=0;y<ny;y++){
+      let p=28+off[x]+dv.getUint16(at+y*2,true);const end=28+off[x]+dv.getUint16(at+y*2+2,true);
+      const[a,b]=[[x,y],[ny-1-y,x],[nx-1-x,ny-1-y],[y,nx-1-x]][turn];let prev=0;
+      while(p<end){const top=u8[p],n=u8[p+1],fl=u8[p+2];p+=3;need(n&&prev<=top&&top+n<=nz&&p+n<=end,'damaged model');
+        for(let z=(fl&16||!prev)?top:prev;z<top+n;z++){const val=u8[p+Math.max(0,z-top)]+b*256;
+          for(let l=yy[b][0];l<yy[b][1];l++)for(let j=zz[z][0];j<zz[z][1];j++)for(let i=xx[a][0];i<xx[a][1];i++){const q=l*2304+j*48+i;if(val>cols[q])cols[q]=val}}
+        prev=top+n;p+=n}}}
+  const freq=new Map();for(const v of cols)if(v>=0){const c=v&255;freq.set(c,(freq.get(c)||0)+1)}
+  need(freq.size,'empty model');
+  const raw=u8.subarray(u8.length-768),pal=i=>[0,1,2].map(k=>Math.min(255,raw[i*3+k]*4));
+  const used=[...freq.entries()].map((e,i)=>[e[0],e[1],i]).sort((a,b)=>b[1]-a[1]||a[2]-b[2]).slice(0,223).map(e=>e[0]);
+  const lut=new Map(used.map((v,i)=>[v,i+1]));
+  for(const v of freq.keys())if(!lut.has(v)){let best=0,bd=1e9;const c=pal(v);for(const j of used){const e=pal(j),s=(e[0]-c[0])**2+(e[1]-c[1])**2+(e[2]-c[2])**2;if(s<bd)bd=s,best=j}lut.set(v,lut.get(best))}
+  const out=new Uint8Array(1024+cols.length),o=new DataView(out.buffer);
+  used.forEach((i,k)=>{const c=pal(i);o.setUint32((k+1)*4,((255<<24)|(c[0]<<16)|(c[1]<<8)|c[2])>>>0,true)});
+  for(let i=0;i<cols.length;i++)out[1024+i]=cols[i]<0?0:lut.get(cols[i]&255);
+  return out}
+async function unzip(u8,want){
+  const dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength);let e=u8.length-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;need(e>=0,'That isn\'t a zip or pk3 file');
+  let n=dv.getUint16(e+10,true),p=dv.getUint32(e+16,true);const out=new Map();
+  for(;n--;){need(dv.getUint32(p,true)===0x02014b50,'damaged zip');const how=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true);
+    const name=new TextDecoder().decode(u8.subarray(p+46,p+46+nl));p+=46+nl+xl+cl;if(!want(name))continue;
+    const s=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true),d=u8.subarray(s,s+cs);
+    if(how===0)out.set(name,d);else{need(how===8,'odd zip');out.set(name,new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()))}}
+  return out}
+async function build(u8,say){
+  const inner=await unzip(u8,n=>/\.pk3$/i.test(n));if(inner.size)u8=[...inner.values()][0];
+  const all=await unzip(u8,n=>/\.kvx$/i.test(n)),index=new Map();for(const[n,d]of all)index.set(n.split('/').pop().replace(/\.kvx$/i,'').toUpperCase(),d);
+  const parts=[];let count=0;
+  for(const kind of[...Object.keys(FRAMES).map(Number),19]){
+    const seq=kind===19?ITEMS:[...FRAMES[kind][1]].map(a=>a==='-'?null:FRAMES[kind][0]+a);
+    const tags=[...new Set(seq.filter(Boolean))];for(const t of tags)need(index.has(t),'This isn\'t Voxel Doom II 2.4: '+t+' is missing');
+    const b=tags.map(t=>{const d=index.get(t),v=new DataView(d.buffer,d.byteOffset,d.byteLength);return[4,8,12,16,20,24].map(o=>v.getInt32(o,true))});
+    const width=Math.max(...b.map(v=>Math.max(v[0]-v[3]/256,v[3]/256)*2)),side=Math.max(width,...b.map(v=>v[2]));
+    for(let slot=0;slot<seq.length;slot++){const tag=seq[slot];if(!tag)continue;const d=index.get(tag),v=new DataView(d.buffer,d.byteOffset,d.byteLength),z=v.getInt32(12,true),a=v.getInt32(16,true),mid=[1,2,3,7,13,19].includes(kind);
+      parts.push(new Uint8Array([kind,slot]),kvx(d,tag==='CSAWA'||tag==='MISLA'?1:0,kind===19?null:[48/side,a/256,mid?z/2:z,mid?24:47]));count++}
+    if(say)say(count)}
+  const len=parts.reduce((s,p)=>s+p.length,0),out=new Uint8Array(12+len);let q=12,h=2166136261;for(const p of parts){out.set(p,q);q+=p.length}
+  for(let i=12;i<out.length;i++)h=Math.imul(h^out[i],16777619)>>>0;
+  const o=new DataView(out.buffer);out.set([70,82,86,50]);o.setUint32(4,count,true);o.setUint32(8,h,true);return out}
+
+const $=i=>document.getElementById(i),say=(t,c)=>{$('s').textContent=t;$('s').className=c||''};
+async function go(file){if(!file)return;try{say('Reading it...');await new Promise(r=>setTimeout(r,30));
+  const out=await build(new Uint8Array(await file.arrayBuffer()));
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out]));a.download='voxels.bin';document.body.append(a);a.click();a.remove();
+  say('Done. voxels.bin is in your downloads. Put it in the AR folder on the card.','ok')}catch(e){say(e.message+'. Use Voxel Doom II version 2.4.','bad')}}
+$('f').onchange=e=>go(e.target.files[0]);
+for(const n of['dragover','dragenter'])$('d').addEventListener(n,e=>{e.preventDefault();$('d').classList.add('over')});
+for(const n of['dragleave','drop'])$('d').addEventListener(n,e=>{e.preventDefault();$('d').classList.remove('over')});
+$('d').addEventListener('drop',e=>go(e.dataTransfer.files[0]));
+for(const n of['dragover','drop'])addEventListener(n,e=>e.preventDefault());
+</script></body></html>

@@ -1,5 +1,7 @@
 # Shooting with stock ELRS
 
+> **On 9.8 or newer? Use the [new setup guide](release-9.8/SETUP.md) instead.** This page is for 8.2.
+
 **New in 8.2 and switched on. You don't need modified ELRS firmware.** It passed simulated tests, but nobody has tried it on a real quad yet, so you'd be the first. Expect a small delay on the trigger.
 
 This is for **HDZero video**. On analog the OSD is part of the picture, so the goggles can't read it. Analog still needs the [modified ELRS builds](release-8.2/README.md#shooting-on-analog).
