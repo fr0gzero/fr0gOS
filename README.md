@@ -2,7 +2,7 @@
 
 **Free and open source. I'm not selling this.** Anyone can use it, change it, share it and help build it. Nothing here is locked behind a payment.
 
-fr0gOS is custom FPV firmware by **FR0GZERO**. It gives real quads an arcade-style flight display, and now a live monster game you play in the goggles while you fly around your house.
+fr0gOS is custom FPV firmware by **FR0GZERO**. It gives real quads an arcade-style flight display, a live Doom game you play in the goggles while you fly around your house, and now a race mode with gates printed on paper.
 
 ## Why this exists
 
@@ -17,19 +17,19 @@ I work on this full time, and I only own so much gear. The plan is to get it run
 
 ## fr0gOS Live AR
 
-Monsters teleport onto your real walls, live in the goggles, while you fly. You hunt them with the trigger on your radio, and they throw fireballs back. The monsters aren't added to the video afterwards. **[Here's how it works](live-ar/HOW_IT_WORKS.md)**, and what went wrong along the way.
+Doom in your own house, live in the goggles, while you fly a real drone. Monsters stand on your real walls, you hunt them with the trigger on your radio, and they throw fireballs back. Nothing is added to the video afterwards. **[Here's how it works](live-ar/HOW_IT_WORKS.md)**, and what went wrong along the way.
 
-**[Watch a full flight](https://www.youtube.com/watch?v=okwWBhOR-U4)** (3:35, with music and sound effects added), or [the same game on analog](https://www.youtube.com/watch?v=Nd6NKDl9B0w).
+**[Watch a full flight](https://www.youtube.com/watch?v=okwWBhOR-U4)** (3:35, with music and sound effects added), or [the same game on analog](https://www.youtube.com/watch?v=Nd6NKDl9B0w). Both were filmed on older versions.
 
 | | |
 | :---: | :---: |
 | [![Rocket launcher](live-ar/release-8.2/media/rocket.webp)](live-ar/release-8.2/media/rocket_launcher.mp4) | [![Monsters come apart](live-ar/release-8.2/media/gore.webp)](live-ar/release-8.2/media/monsters_come_apart.mp4) |
 
+- **It's Doom now.** Doom's own monsters, guns and sounds. The shareware `DOOM1.WAD` is in the download, so there's nothing extra to get. Own Doom II? Add your own `DOOM2.WAD` and you get the whole cast.
+- **One sheet of paper is enough to play.** Put up more and you get gates, doorways and a boss hanging from your roof.
 - **Nine guns, all of them from the start,** picked with a dial on your radio.
-- **16 kinds of enemy, boss included.** Kill something with every gun and the boss comes out. Beat it, take the key, open the door.
-- **Fly in close to grab ammo and health packs.** Leave them and they're gone.
-- **Dodge the fireballs.** A monster rears up before it throws. Move, or shoot the fireball down. Each hit costs 20 health, each kill gives 10 back, and at zero you start again.
-- **The frog in the corner plays along.** His face lights up with your muzzle flash.
+- **Kill something with every gun and the boss comes out.** Beat it, take the key, find the exit.
+- **Fly in close to grab ammo.** Leave it and it's gone.
 - If your quad has LEDs, they can fire as a real muzzle flash.
 
 It's only a picture in the goggles. The game doesn't fly, steer or aim the quad. Watch where you're really flying: the walls are real and the fireballs aren't.
@@ -38,28 +38,42 @@ It's only a picture in the goggles. The game doesn't fly, steer or aim the quad.
 
 | Goggles | State |
 | --- | --- |
-| HDZero Goggle 2 | It's what I fly with. Earlier builds have flown, 9.8 itself not yet. |
-| HDZero BoxPro | **New in 9.8. Never run on real goggles. Testers wanted.** |
-| HDZero Goggle (the original) | **New in 9.8. Never run on real goggles. Testers wanted.** |
+| HDZero Goggle 2 | **Flown on mine. This is the one to get.** |
+| HDZero BoxPro | **Never run on real goggles. Testers wanted.** |
+| HDZero Goggle (the original) | **Never run on real goggles. Testers wanted.** |
 
-Your quad can stay **stock**: normal Betaflight, normal ExpressLRS, HDZero video. [Setting it up](live-ar/release-9.8/SETUP.md) takes about ten minutes.
+Your quad can stay **stock**: normal Betaflight, normal ExpressLRS, HDZero video. [Setting it up](live-ar/release-9.8/SETUP.md) takes about ten minutes. Nobody has flown it on a stock Betaflight quad yet, so expect the trigger to lag a little.
 
 **[My gear and how to use it](live-ar/release-9.8/GEAR.md)**, with photos of the goggles, the radio and the quads.
 
-**Try it: [get release 9.8](https://github.com/fr0gzero/fr0gOS/releases/tag/live-ar-9.8)** ([what's new, how to install it, and which sheets go where](live-ar/release-9.8/README.md))
+**Try it: [get release 10.0](https://github.com/fr0gzero/fr0gOS/releases/tag/live-ar-10.0).** That page has the downloads and the full guide: how to play, which sheets go where, and how to build the boss box.
 
-**New in 9.8:** nine guns from the start with a weapon wheel, a boss under the roof cube, a key and a locked door, full-size monsters, 16 kinds of enemy, and three goggles instead of one.
+**New in 10.0:** Doom's own monsters, guns and sounds, much steadier tracking, bigger markers, one sheet is enough to play, the gun matches the wheel on your radio from the first moment, hit markers, and a cleaner screen.
 
-1. Back up your goggle SD card.
-2. Unzip the download for your goggles. Copy `HDZGOGGLE`, `develop.sh` and the `AR` folder to the root of the card.
-3. Print page 2 of the [marker sheets](live-ar/release-9.8/fr0gOS_marker_sheets_A4.pdf) at 100%, check the black square measures 170 mm, and tape it to a wall.
-4. Turn the goggles fully off and on, and start the DVR recording. Do your first try with the props off.
+1. Update your goggles to the latest HDZero firmware and back up your SD card.
+2. Unzip the download for your goggles. Copy `HDZGOGGLE`, `develop.sh` and the `AR` folder to the root of the card. Had an older version? Replace all three.
+3. Print `FrogOS_07_Print_and_Play_A4.pdf` from the release at 100% on A4. The black square must measure 190 mm. Tape it upright on a white wall, with at least 24 mm of clear white all round it.
+4. Turn the goggles fully off and on, then start the DVR recording. The game only runs while they record.
+5. Keep the whole marker in view and look just below it. That's your first monster.
 
 It runs from the SD card and doesn't flash the goggles. To go back, take those files off the card.
 
-[Release 8.2](live-ar/release-8.2/README.md) is the last one I flew exactly as it was released, if you'd rather start there. Newer test builds go up on the [`fr0g-ar-builds`](https://github.com/fr0gzero/fr0gzero-Goggle/tree/fr0g-ar-builds) branch and may be broken.
+Older releases: [9.8](live-ar/release-9.8/README.md) and [8.2](live-ar/release-8.2/README.md). Newer test builds go up on the [`fr0g-ar-builds`](https://github.com/fr0gzero/fr0gzero-Goggle/tree/fr0g-ar-builds) branch and may be broken.
 
 The game's source is on the [`fr0g-ar`](https://github.com/fr0gzero/fr0gzero-Goggle/tree/fr0g-ar) branch. **Want to help? Start with [CONTRIBUTING.md](CONTRIBUTING.md).**
+
+## Race Mode
+
+**New, and not in a release yet.** Sheets of paper become race gates, and the goggles time you through them while you fly. **[Watch it](https://www.youtube.com/watch?v=ZXB4KGaDpgY)** (1:23).
+
+- **Sheet 80 is the start and sheet 81 the finish.** Leave the finish out and passing the start again ends the lap.
+- **More sheets are checkpoints.** Fly them in any order: every order is a track of its own, with its own best times.
+- **Split times at every checkpoint**, against your fastest.
+- **A gate counts when you fly through it**, not when you're nearest to it. Disarming cancels the race.
+
+Race Mode is in the test builds, which can go up before anyone has flown them. The [changelog](https://github.com/fr0gzero/fr0gzero-Goggle/blob/fr0g-13-race/docs/fr0gos/CHANGELOG.md) says what each one changed and which have flown.
+
+**Got an AI agent? Point it at [AGENT_INSTALL.md](https://github.com/fr0gzero/fr0gzero-goggle/blob/fr0g-13-race/AGENT_INSTALL.md).** It walks an agent through adding Race Mode, the monsters or a single small feature to your own goggle firmware, one at a time. Those single-feature builds compile, but nobody has run one on goggles yet.
 
 ## Flight firmware
 
