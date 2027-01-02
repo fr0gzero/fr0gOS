@@ -1,0 +1,32 @@
+# fr0gOS
+
+> Free, open-source AR firmware for the HDZero Goggle 2. DOOM monsters stand on real walls while you fly. Race Mode turns paper sheets into timed gates. The complete release runs from the SD card and does not flash the goggles. Single-feature kit builds compile and have not yet been run on goggles.
+
+This repository (github.com/fr0gzero/fr0gOS) is the project page: releases, setup, markers, and craft-specific Betaflight builds.
+
+The goggle firmware and the agent kit live in github.com/fr0gzero/fr0gzero-goggle on branch `fr0g-13-race`. That repository's `main` is stock HDZero code.
+
+## Start here
+
+- [README.md](https://github.com/fr0gzero/fr0gOS/blob/main/README.md): features, hardware, install
+- [Release 10.0](https://github.com/fr0gzero/fr0gOS/releases/tag/live-ar-10.0): complete Live AR download (no Race Mode)
+- [AGENT_INSTALL.md](https://github.com/fr0gzero/fr0gzero-goggle/blob/fr0g-13-race/AGENT_INSTALL.md): for an AI agent installing a feature for someone
+- [agent-kit/features.json](https://github.com/fr0gzero/fr0gzero-goggle/blob/fr0g-13-race/agent-kit/features.json): machine-readable list of features, files, hooks and dependencies
+- [AGENTS.md](https://github.com/fr0gzero/fr0gOS/blob/main/AGENTS.md): notes for agents in this repository
+
+## Features (kit)
+
+- [Race mode](https://github.com/fr0gzero/fr0gzero-goggle/blob/fr0g-13-race/docs/features/race.md)
+- [Monsters](https://github.com/fr0gzero/fr0gzero-goggle/blob/fr0g-13-race/docs/features/monsters.md)
+- [Marker tracker](https://github.com/fr0gzero/fr0gzero-goggle/blob/fr0g-13-race/docs/features/tracker.md)
+- [Battery crosshair](https://github.com/fr0gzero/fr0gzero-goggle/blob/fr0g-13-race/docs/features/battery-crosshair.md)
+- [Stock fixes](https://github.com/fr0gzero/fr0gzero-goggle/blob/fr0g-13-race/docs/features/stock-fixes.md)
+- [Armed signal](https://github.com/fr0gzero/fr0gzero-goggle/blob/fr0g-13-race/docs/armed-signal.md)
+- [Flight display (not separable)](https://github.com/fr0gzero/fr0gzero-goggle/blob/fr0g-13-race/docs/features/hud.md)
+
+## Optional
+
+- [How Live AR works](https://github.com/fr0gzero/fr0gOS/blob/main/live-ar/HOW_IT_WORKS.md)
+- [Setup](https://github.com/fr0gzero/fr0gOS/blob/main/live-ar/release-9.8/SETUP.md)
+- [CONTRIBUTING.md](https://github.com/fr0gzero/fr0gOS/blob/main/CONTRIBUTING.md)
+- [Kit llms.txt](https://github.com/fr0gzero/fr0gzero-goggle/blob/fr0g-13-race/llms.txt)

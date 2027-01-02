@@ -1,0 +1,44 @@
+name: Feature request
+description: Describe a feature so a person or an AI agent can build it
+title: "[feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Like a feature? Tell your AI agent to add it to your firmware.
+        Write it so an agent could build it: what you see in the goggles, what you do on the radio, and how you'd know it worked.
+  - type: textarea
+    id: feature
+    attributes:
+      label: The feature
+      description: What should appear in the goggles, and when.
+      placeholder: "After I pass a race gate, show the split for two seconds in the left column."
+    validations:
+      required: true
+  - type: textarea
+    id: controls
+    attributes:
+      label: What the pilot does
+      description: Radio switches, sticks, printed sheets, or nothing.
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: How you'd know it worked
+      description: A bench check, a flight, a log line, or a DVR clip.
+    validations:
+      required: true
+  - type: input
+    id: hardware
+    attributes:
+      label: Hardware you have
+      placeholder: "HDZero Goggle 2, stock Betaflight whoop"
+  - type: checkboxes
+    id: game
+    attributes:
+      label: Checks
+      options:
+        - label: This stays a picture in the goggles. It does not fly, steer or aim the quad.
+          required: true

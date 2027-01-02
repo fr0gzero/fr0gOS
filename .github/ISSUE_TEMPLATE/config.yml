@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Agent install kit
+    url: https://github.com/fr0gzero/fr0gzero-goggle/blob/fr0g-13-race/AGENT_INSTALL.md
+    about: Add Race Mode, the monsters, or a single feature to your goggle firmware.
