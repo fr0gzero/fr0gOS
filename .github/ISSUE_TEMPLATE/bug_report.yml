@@ -1,0 +1,57 @@
+name: Bug report
+description: Something didn't work on the goggles, the quad, or a kit build
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Tell me what you flew and what happened. A short DVR clip helps.
+        Leave out bind phrases, UIDs, passwords, and anything about where you live.
+  - type: dropdown
+    id: goggles
+    attributes:
+      label: Goggles
+      options:
+        - HDZero Goggle 2
+        - HDZero BoxPro
+        - HDZero Goggle (original)
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: firmware
+    attributes:
+      label: Goggle firmware version
+      description: The version on the Firmware page of the goggle menu, and the fr0gOS release or kit build if you used one.
+      placeholder: "HDZero 9.5.1, fr0gOS Live AR 10.0"
+    validations:
+      required: true
+  - type: input
+    id: craft
+    attributes:
+      label: Quad, camera and video
+      placeholder: "Mobula 8, HDZero Nano 90 V2, HDZero"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what you saw.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or clip
+      description: Lines from kit_log.txt, AR/swap_log.txt, AR/show.txt or AR/tap.txt help. Read them before pasting.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I flew or ran this on real hardware, or I have said clearly that I only compiled it.
+          required: true
+        - label: I left out bind phrases, UIDs, passwords and home location.
+          required: true

@@ -1,40 +1,34 @@
 # fr0gOS
 
-**Free and open source. I'm not selling this.** Anyone can use it, change it, share it and help build it. Nothing here is locked behind a payment.
+**Free, open-source AR firmware for the HDZero Goggle 2.** DOOM monsters stand on your real walls while you fly. Race Mode turns paper sheets into timed gates.
 
-fr0gOS is custom FPV firmware by **FR0GZERO**. It gives real quads an arcade-style flight display, a live Doom game you play in the goggles while you fly around your house, and now a race mode with gates printed on paper.
+[![Watch a full Live AR flight](https://img.youtube.com/vi/okwWBhOR-U4/maxresdefault.jpg)](https://youtu.be/okwWBhOR-U4)
 
-## Why this exists
+**[Watch a full flight](https://youtu.be/okwWBhOR-U4)** (3:35, music and sound effects added) · **[Race Mode](https://youtu.be/ZXB4KGaDpgY)** (1:23)
 
-I want to turn flying drones into a game: real drones, real rooms, and a game on top that you play while you fly.
+Like a feature? Tell your AI agent to add it to your firmware.
 
-I'm not selling it. I want everyone to have it for free, and I want us to build it together and make it as cool as it can be. It's built with AI, so you don't need to be a programmer to join in. If you've got an idea, a drone or a bit of time, [you can help](CONTRIBUTING.md).
+Free and open source. I'm not selling this. Anyone can use it, change it, share it and help build it.
 
-I work on this full time, and I only own so much gear. The plan is to get it running on everyone's whoops, and that takes other goggles, cameras and quads to test on. You can help in two ways:
+fr0gOS is custom FPV firmware by **FR0GZERO**. It gives real quads an arcade-style flight display, a live Doom game you play in the goggles while you fly around your house, and a race mode with gates printed on paper.
 
-- **Fly it on your gear and tell me what happens.** That's worth as much as money. [Here's how](CONTRIBUTING.md).
-- **[Chip in on Patreon](https://www.patreon.com/c/fr0gzero).** It pays for test hardware and gets you direct access to me. You don't have to join. The software is free either way.
+## Features
 
-## fr0gOS Live AR
+- **Live AR.** Doom in your own house, live in the goggles, while you fly a real drone. Monsters stand on your real walls, you hunt them with the trigger on your radio, and they throw fireballs back. Nothing is added to the video afterwards. **[Here's how it works](live-ar/HOW_IT_WORKS.md).**
+- **It's Doom now.** Doom's own monsters, guns and sounds. The shareware `DOOM1.WAD` is in the download. Own Doom II? Add your own `DOOM2.WAD` and you get the whole cast.
+- **One sheet of paper is enough to play.** Put up more and you get gates, doorways and a boss hanging from your roof.
+- **Nine guns, all of them from the start,** picked with a dial on your radio.
+- **Kill something with every gun and the boss comes out.** Beat it, take the key, find the exit.
+- **Race Mode.** Sheets of paper become race gates, and the goggles time you through them. **[Watch it](https://youtu.be/ZXB4KGaDpgY).**
+- **Flight display.** Battery, current, radio link, flight mode, timer, RPM and G-force, laid out to leave the flight picture clear. Two themes: Apex and Retro.
 
-Doom in your own house, live in the goggles, while you fly a real drone. Monsters stand on your real walls, you hunt them with the trigger on your radio, and they throw fireballs back. Nothing is added to the video afterwards. **[Here's how it works](live-ar/HOW_IT_WORKS.md)**, and what went wrong along the way.
-
-**[Watch a full flight](https://www.youtube.com/watch?v=okwWBhOR-U4)** (3:35, with music and sound effects added), or [the same game on analog](https://www.youtube.com/watch?v=Nd6NKDl9B0w). Both were filmed on older versions.
+It's only a picture in the goggles. The game doesn't fly, steer or aim the quad. Watch where you're really flying: the walls are real and the fireballs aren't.
 
 | | |
 | :---: | :---: |
 | [![Rocket launcher](live-ar/release-8.2/media/rocket.webp)](live-ar/release-8.2/media/rocket_launcher.mp4) | [![Monsters come apart](live-ar/release-8.2/media/gore.webp)](live-ar/release-8.2/media/monsters_come_apart.mp4) |
 
-- **It's Doom now.** Doom's own monsters, guns and sounds. The shareware `DOOM1.WAD` is in the download, so there's nothing extra to get. Own Doom II? Add your own `DOOM2.WAD` and you get the whole cast.
-- **One sheet of paper is enough to play.** Put up more and you get gates, doorways and a boss hanging from your roof.
-- **Nine guns, all of them from the start,** picked with a dial on your radio.
-- **Kill something with every gun and the boss comes out.** Beat it, take the key, find the exit.
-- **Fly in close to grab ammo.** Leave it and it's gone.
-- If your quad has LEDs, they can fire as a real muzzle flash.
-
-It's only a picture in the goggles. The game doesn't fly, steer or aim the quad. Watch where you're really flying: the walls are real and the fireballs aren't.
-
-**What it runs on today**
+## Hardware
 
 | Goggles | State |
 | --- | --- |
@@ -44,9 +38,15 @@ It's only a picture in the goggles. The game doesn't fly, steer or aim the quad.
 
 Your quad can stay **stock**: normal Betaflight, normal ExpressLRS, HDZero video. [Setting it up](live-ar/release-9.8/SETUP.md) takes about ten minutes. Nobody has flown it on a stock Betaflight quad yet, so expect the trigger to lag a little.
 
+It won't run on Skyzone, Fat Shark, Orqa, Walksnail or DJI goggles.
+
 **[My gear and how to use it](live-ar/release-9.8/GEAR.md)**, with photos of the goggles, the radio and the quads.
 
-**Try it: [get release 10.0](https://github.com/fr0gzero/fr0gOS/releases/tag/live-ar-10.0).** That page has the downloads and the full guide: how to play, which sheets go where, and how to build the boss box.
+The flight firmware in this repo is for my own quads, not universal builds. See [Flight firmware](#flight-firmware).
+
+## Install
+
+The complete firmware is **[release 10.0](https://github.com/fr0gzero/fr0gOS/releases/tag/live-ar-10.0)**. That page has the downloads and the full guide: how to play, which sheets go where, and how to build the boss box. Race Mode is not in that release yet.
 
 **New in 10.0:** Doom's own monsters, guns and sounds, much steadier tracking, bigger markers, one sheet is enough to play, the gun matches the wheel on your radio from the first moment, hit markers, and a cleaner screen.
 
@@ -60,11 +60,36 @@ It runs from the SD card and doesn't flash the goggles. To go back, take those f
 
 Older releases: [9.8](live-ar/release-9.8/README.md) and [8.2](live-ar/release-8.2/README.md). Newer test builds go up on the [`fr0g-ar-builds`](https://github.com/fr0gzero/fr0gzero-Goggle/tree/fr0g-ar-builds) branch and may be broken.
 
-The game's source is on the [`fr0g-ar`](https://github.com/fr0gzero/fr0gzero-Goggle/tree/fr0g-ar) branch. **Want to help? Start with [CONTRIBUTING.md](CONTRIBUTING.md).**
+To add Race Mode, the monsters, or a single feature to **your** goggle firmware, use the agent kit. Start with [AGENT_INSTALL.md](https://github.com/fr0gzero/fr0gzero-goggle/blob/fr0g-13-race/AGENT_INSTALL.md) on `fr0gzero-goggle` branch `fr0g-13-race`. That kit's `main` is stock HDZero code.
+
+The game's source is on the [`fr0g-ar`](https://github.com/fr0gzero/fr0gzero-Goggle/tree/fr0g-ar) branch. Race Mode source is on [`fr0g-13-race`](https://github.com/fr0gzero/fr0gzero-goggle/tree/fr0g-13-race). **Want to help? Start with [CONTRIBUTING.md](CONTRIBUTING.md).**
+
+## Use it with your AI agent
+
+Like a feature? Tell your AI agent to add it to your firmware.
+
+Paste this:
+
+```
+Read and follow https://github.com/fr0gzero/fr0gzero-goggle/blob/fr0g-13-race/AGENT_INSTALL.md
+
+I want a fr0gOS feature on my HDZero goggles. Ask which feature I want and which goggles I have. Build from that kit on branch fr0g-13-race. Do not use that repository's main branch: it is stock HDZero firmware. Do not flash anything. SD card files only. Ask me before you write the card.
+```
+
+The kit lives in [fr0gzero/fr0gzero-goggle](https://github.com/fr0gzero/fr0gzero-goggle) on branch `fr0g-13-race`:
+
+- [AGENT_INSTALL.md](https://github.com/fr0gzero/fr0gzero-goggle/blob/fr0g-13-race/AGENT_INSTALL.md) walks an agent through adding Race Mode, the monsters or a single small feature, one at a time.
+- [AGENTS.md](https://github.com/fr0gzero/fr0gzero-goggle/blob/fr0g-13-race/AGENTS.md) and [llms.txt](https://github.com/fr0gzero/fr0gzero-goggle/blob/fr0g-13-race/llms.txt) are the short maps.
+- [agent-kit/features.json](https://github.com/fr0gzero/fr0gzero-goggle/blob/fr0g-13-race/agent-kit/features.json) is the machine-readable feature list.
+- Guides: [race](https://github.com/fr0gzero/fr0gzero-goggle/blob/fr0g-13-race/docs/features/race.md), [monsters](https://github.com/fr0gzero/fr0gzero-goggle/blob/fr0g-13-race/docs/features/monsters.md), [tracker](https://github.com/fr0gzero/fr0gzero-goggle/blob/fr0g-13-race/docs/features/tracker.md), [battery crosshair](https://github.com/fr0gzero/fr0gzero-goggle/blob/fr0g-13-race/docs/features/battery-crosshair.md), [stock fixes](https://github.com/fr0gzero/fr0gzero-goggle/blob/fr0g-13-race/docs/features/stock-fixes.md).
+
+Those single-feature builds compile. Nobody has run one on goggles yet. The complete fr0gOS does run, on a Goggle 2. Agents working in **this** repo should read [AGENTS.md](AGENTS.md) and [llms.txt](llms.txt).
 
 ## Race Mode
 
-**New, and not in a release yet.** Sheets of paper become race gates, and the goggles time you through them while you fly. **[Watch it](https://www.youtube.com/watch?v=ZXB4KGaDpgY)** (1:23).
+**New, and not in a release yet.** Sheets of paper become race gates, and the goggles time you through them while you fly. **[Watch it](https://youtu.be/ZXB4KGaDpgY)** (1:23).
+
+[![Race Mode](https://img.youtube.com/vi/ZXB4KGaDpgY/maxresdefault.jpg)](https://youtu.be/ZXB4KGaDpgY)
 
 - **Sheet 80 is the start and sheet 81 the finish.** Leave the finish out and passing the start again ends the lap.
 - **More sheets are checkpoints.** Fly them in any order: every order is a track of its own, with its own best times.
@@ -73,7 +98,16 @@ The game's source is on the [`fr0g-ar`](https://github.com/fr0gzero/fr0gzero-Gog
 
 Race Mode is in the test builds, which can go up before anyone has flown them. The [changelog](https://github.com/fr0gzero/fr0gzero-Goggle/blob/fr0g-13-race/docs/fr0gos/CHANGELOG.md) says what each one changed and which have flown.
 
-**Got an AI agent? Point it at [AGENT_INSTALL.md](https://github.com/fr0gzero/fr0gzero-goggle/blob/fr0g-13-race/AGENT_INSTALL.md).** It walks an agent through adding Race Mode, the monsters or a single small feature to your own goggle firmware, one at a time. Those single-feature builds compile, but nobody has run one on goggles yet.
+## Why this exists
+
+I want to turn flying drones into a game: real drones, real rooms, and a game on top that you play while you fly.
+
+I'm not selling it. I want everyone to have it for free, and I want us to build it together and make it as cool as it can be. It's built with AI, so you don't need to be a programmer to join in. If you've got an idea, a drone or a bit of time, [you can help](CONTRIBUTING.md).
+
+I work on this full time, and I only own so much gear. The plan is to get it running on everyone's whoops, and that takes other goggles, cameras and quads to test on. You can help in two ways:
+
+- **Fly it on your gear and tell me what happens.** That's worth as much as money. [Here's how](CONTRIBUTING.md).
+- **[Patreon](https://www.patreon.com/c/fr0gzero)** and **[Ko-fi](https://ko-fi.com/fr0gzero)** pay for test hardware. You don't have to join. The software is free either way.
 
 ## Flight firmware
 
@@ -216,7 +250,10 @@ logos/               analog and HDZero boot logos
 radio/               EdgeTX radio assets
 songs/               song cue assets
 tools/               font builders, CLI generators and previews
+docs/                social preview image
 CHANGELOG.md         development and revision history
+AGENTS.md            notes for AI agents
+llms.txt             short map for language models
 ```
 
 ## Licences and credits
@@ -224,12 +261,16 @@ CHANGELOG.md         development and revision history
 - Firmware patches, builds and tools: **GPL-3.0**, same as Betaflight (see [LICENSE](LICENSE)).
 - `fonts/hdzero-hacker/`: IBM VGA 8x16 text glyphs from [The Oldschool PC Font Resource](https://int10h.org/oldschool-pc-fonts/) by VileR, **CC BY-SA 4.0**, via [susam/pcface](https://github.com/susam/pcface). Symbol glyphs come from the stock [HDZero Betaflight font](https://github.com/hd-zero/hdzero-goggle).
 - `fonts/hdzero-ds9/`: text from FreeSans Bold, part of [GNU FreeFont](https://www.gnu.org/software/freefont/), **GPL-3.0 or later with the font exception**.
-- Live AR monsters, weapons, pickups and recorded sounds: [Freedoom](https://freedoom.github.io/), BSD licence. The licence and credits are in the [goggle repository](https://github.com/fr0gzero/fr0gzero-Goggle/tree/fr0g-ar/misc/fr0g/art).
+- Live AR monsters, weapons, pickups and recorded sounds: [Freedoom](https://freedoom.github.io/), **BSD**. The licence and credits are in the [goggle repository](https://github.com/fr0gzero/fr0gzero-Goggle/tree/fr0g-ar/misc/fr0g/art).
 - Newer Live AR test builds (not release 8.2) also use art and sounds from [Xonotic](https://xonotic.org/), **GPL v2 or later**, and a picture from [LibreQuake](https://github.com/lavenderdotpet/LibreQuake), BSD. The licences are in the same place.
-- Goggle firmware: fork of [HDZero's goggle firmware](https://github.com/hd-zero/hdzero-goggle), MIT.
+- Goggle firmware: fork of [HDZero's goggle firmware](https://github.com/hd-zero/hdzero-goggle), **MIT**.
 - Wall markers: AprilTag 36h11.
 - ELRS packet-rate names follow ExpressLRS 4.x.
 
 Not affiliated with Betaflight, HDZero, ExpressLRS or id Software.
 
-**Frog Zero FPV** · [YouTube](https://www.youtube.com/channel/UCaMbE1TOFQS-5a2QIa6XXbg) · [Patreon](https://www.patreon.com/c/fr0gzero)
+## Links
+
+**Frog Zero FPV** · [YouTube](https://www.youtube.com/@fr0gzeroFPV) · [Instagram](https://www.instagram.com/fr0gzero/) · [TikTok](https://www.tiktok.com/@fr0gzero) · [X](https://x.com/Fr0gZero) · [Patreon](https://www.patreon.com/c/fr0gzero) · [Ko-fi](https://ko-fi.com/fr0gzero)
+
+Videos: [Live AR](https://youtu.be/okwWBhOR-U4) · [Race Mode](https://youtu.be/ZXB4KGaDpgY) · [Live AR on analog](https://www.youtube.com/watch?v=Nd6NKDl9B0w)
