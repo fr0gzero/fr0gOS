@@ -52,10 +52,17 @@ def parse(path):
         rest = rest.strip()
         if word.lower() == "title":
             title = clean(rest, 12)
-        elif word.lower() == "tick":
-            tick = float(rest)
-        elif word.lower() == "bpm":
-            tick = 4 * 60.0 / float(rest)            # one bar of 4/4
+        elif word.lower() in ("tick", "bpm"):
+            try:
+                value = float(rest)
+            except ValueError:
+                raise SystemExit(f"line {no}: {word.lower()} must be a number, got {rest!r}")
+            if word.lower() == "bpm":
+                if value <= 0:
+                    raise SystemExit(f"line {no}: bpm must be above 0, got {rest!r}")
+                tick = 4 * 60.0 / value            # one bar of 4/4
+            else:
+                tick = value
         else:
             m = re.match(r"^(\d+(?::\d+(?:\.\d+)?)?|\d*\.\d+)$", word)
             if not m:
@@ -67,6 +74,8 @@ def parse(path):
             if kind not in TYPES:
                 raise SystemExit(f"line {no}: unknown cue {kind!r} (DROP BIGDROP CHORUS BUILD END TEXT)")
             label = clean(label.strip() or {"END": "OUTRO"}.get(TYPES[kind], kind), 9)
+            if ":" in word and float(word.split(":", 1)[1]) >= 60:
+                raise SystemExit(f"line {no}: seconds must be under 60 in the time {word!r}")
             cues.append((secs(word), TYPES[kind], label))
     cues.sort()
     if not 0.1 <= tick <= 5.0:
